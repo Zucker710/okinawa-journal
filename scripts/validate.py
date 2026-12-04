@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Validate trip data: JSON Schema, cross references, single source, privacy guard."""
+import json, re, sys
+from pathlib import Path
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parent.parent
+data = json.loads((ROOT / "docs/data/trip.json").read_text(encoding="utf-8"))
+schema = json.loads((ROOT / "schema/trip.schema.json").read_text(encoding="utf-8"))
+errors = [f"{'/'.join(map(str, e.path))}: {e.message}" for e in Draft202012Validator(schema).iter_errors(data)]
+
+if not errors:
+    places = data["places"]
+    refs = [data["hotel"]["place"], data["kouri"]["place"]]
+    refs += [b["place"] for b in data["bookings"]]
+    refs += [i["place"] for d in data["days"] for i in d["items"] if i.get("place")]
+    errors += [f"unknown place id: {r}" for r in sorted(set(refs) - set(places))]
+    for key in ("bookings", "todo", "deadlines"):
+        ids = [x["id"] for x in data[key]]
+        errors += [f"duplicate id in {key}: {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+
+# One source of truth: a second copy of the trip data must never come back.
+copies = [p.relative_to(ROOT) for p in ROOT.rglob("*.json") if re.search(r"trip[-_]?data|^trip\.json$", p.name) and p != ROOT / "docs/data/trip.json"]
+errors += [f"duplicate data file: {p}" for p in copies]
+
+# Privacy: keys and files that must not be published.
+raw = json.dumps(data, ensure_ascii=False)
+errors += [f"private field present: {k}" for k in ("booking_code", "booking_reference", "product_id", "passport") if f'"{k}"' in raw]
+errors += [f"private-looking file: {p.relative_to(ROOT)}" for p in ROOT.rglob("*") if p.suffix.lower() in {".pdf", ".xlsx", ".pptx"}]
+
+print("\n".join(errors) if errors else "OK: trip.json is valid")
+sys.exit(1 if errors else 0)

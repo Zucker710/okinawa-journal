@@ -1,0 +1,19 @@
+{
+  "name": "OKINAWA TRAVEL JOURNAL｜沖繩四日・海島旅行手冊",
+  "short_name": "沖繩旅行手冊",
+  "lang": "zh-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F4EF",
+  "theme_color": "#F4F4EF",
+  "description": "四人同行的沖繩四日旅行管理手冊。",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,1025 @@
+{
+ "$schema": "../../schema/trip.schema.json",
+ "meta": {
+  "start": "2026-12-15",
+  "end": "2026-12-18",
+  "travelers": 4,
+  "timezone": "Asia/Tokyo",
+  "updated": "2026-12-05"
+ },
+ "flights": {
+  "airline": "Tigerair Taiwan",
+  "outbound": {
+   "date": "2026-12-15",
+   "from": "KHH",
+   "to": "OKA",
+   "departure_local": "17:30",
+   "arrival_local": "19:55",
+   "flight_number": "IT728",
+   "status": "confirmed",
+   "aircraft": "Airbus A320",
+   "cabin_class": "經濟艙"
+  },
+  "return": {
+   "date": "2026-12-18",
+   "from": "OKA",
+   "to": "KHH",
+   "departure_local": "10:30",
+   "arrival_local": "11:20",
+   "flight_number": "IT729",
+   "status": "confirmed",
+   "aircraft": "Airbus A320",
+   "cabin_class": "經濟艙"
+  }
+ },
+ "hotel": {
+  "place": "hotel",
+  "check_in": "2026-12-15",
+  "check_out": "2026-12-18",
+  "station_walk": "旭橋站步行約 4–7 分鐘"
+ },
+ "places": {
+  "hotel": {
+   "name": "THE NEST NAHA 那霸巢飯店",
+   "ja": "THE NEST 那覇",
+   "address": "沖縄県那覇市西1丁目6-1",
+   "phone": "+81-98-869-8015",
+   "query": "THE NEST 那覇 沖縄県那覇市西1丁目6-1"
+  },
+  "khh": {
+   "name": "高雄小港機場",
+   "ja": "高雄国際空港",
+   "query": "高雄国際空港"
+  },
+  "oka": {
+   "name": "那霸機場",
+   "ja": "那覇空港",
+   "query": "那覇空港"
+  },
+  "oka_intl": {
+   "name": "那霸機場 國際線",
+   "ja": "那覇空港 国際線ターミナル",
+   "query": "那覇空港 国際線ターミナル"
+  },
+  "kumoji": {
+   "name": "久茂地（Buchi）",
+   "ja": "那覇市久茂地",
+   "query": "那覇市久茂地"
+  },
+  "kokusai": {
+   "name": "國際通",
+   "ja": "国際通り",
+   "query": "国際通り 那覇"
+  },
+  "naminoue": {
+   "name": "波上宮",
+   "ja": "波上宮",
+   "query": "波上宮"
+  },
+  "makishi": {
+   "name": "牧志公設市場",
+   "ja": "第一牧志公設市場",
+   "query": "第一牧志公設市場"
+  },
+  "tsuboya": {
+   "name": "壺屋通",
+   "ja": "壺屋やちむん通り",
+   "query": "壺屋やちむん通り"
+  },
+  "bukubuku": {
+   "name": "うちなー茶屋 ぶくぶく",
+   "ja": "うちなー茶屋 ぶくぶく",
+   "query": "うちなー茶屋 ぶくぶく"
+  },
+  "sairaiin": {
+   "name": "首里達磨寺／西来院",
+   "ja": "達磨寺 西来院（首里）",
+   "query": "達磨寺 西来院（首里）"
+  },
+  "shurijo": {
+   "name": "首里城",
+   "ja": "首里城公園 守礼門",
+   "query": "首里城公園"
+  },
+  "kinjo": {
+   "name": "金城町石疊道",
+   "ja": "首里金城町石畳道",
+   "query": "首里金城町石畳道"
+  },
+  "parco": {
+   "name": "SAN-A PARCO CITY",
+   "ja": "サンエー浦添西海岸 PARCO CITY",
+   "query": "サンエー浦添西海岸 PARCO CITY"
+  },
+  "palette": {
+   "name": "Palette Kumoji（縣廳前集合點）",
+   "ja": "パレットくもじ（沖縄県庁前）",
+   "query": "パレットくもじ（沖縄県庁前）"
+  },
+  "churaumi": {
+   "name": "沖繩美麗海水族館",
+   "ja": "沖縄美ら海水族館",
+   "query": "沖縄美ら海水族館"
+  },
+  "kouri_beach": {
+   "name": "古宇利島海灘",
+   "ja": "古宇利ビーチ",
+   "query": "古宇利ビーチ"
+  },
+  "kouri_shrimp": {
+   "name": "KOURI SHRIMP",
+   "ja": "KOURI SHRIMP（コウリシュリンプ）",
+   "address": "沖縄県国頭郡今帰仁村古宇利314",
+   "phone": "+81-980-56-1242",
+   "query": "314 Kouri, Nakijin, Kunigami District, Okinawa 905-0406, Japan"
+  },
+  "onna_goten": {
+   "name": "御果子御殿 恩納店",
+   "ja": "御菓子御殿 恩納店",
+   "query": "御菓子御殿 恩納店"
+  },
+  "manzamo": {
+   "name": "萬座毛",
+   "ja": "万座毛",
+   "query": "万座毛"
+  },
+  "american": {
+   "name": "美國村",
+   "ja": "美浜アメリカンビレッジ",
+   "query": "美浜アメリカンビレッジ"
+  }
+ },
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-12-15",
+   "theme": "抵達那霸／國際通",
+   "badge": "抵達日",
+   "notes": [
+    "Buchi 曾被列為晚餐候選，但班機 19:55 才抵達，需考慮入境、交通及入住時間；訂位及最後點餐時間待確認。",
+    "Animate 與 0%NAHA 不列為當晚必去，視營業時間及體力調整。"
+   ],
+   "items": [
+    {
+     "time": "17:30",
+     "title": "KHH 高雄小港起飛 · IT728",
+     "kind": "transport",
+     "place": "khh",
+     "start": "17:30",
+     "status": "confirmed",
+     "note": "Tigerair Taiwan · Airbus A320 · 經濟艙。17:30 為台灣時間。",
+     "tz": "+08:00"
+    },
+    {
+     "time": "19:55",
+     "title": "抵達 OKA 那霸機場",
+     "kind": "transport",
+     "place": "oka",
+     "start": "19:55",
+     "status": "confirmed",
+     "note": "日本時間（比台灣快 1 小時）。"
+    },
+    {
+     "time": "抵達後",
+     "title": "入境、領行李、前往飯店入住",
+     "kind": "transport",
+     "place": "hotel",
+     "status": "planned"
+    },
+    {
+     "time": "晚間",
+     "title": "Buchi 燒肉或國際通附近晚餐",
+     "kind": "visit",
+     "place": "kumoji",
+     "status": "pending",
+     "note": "訂位及最後點餐時間待確認。"
+    },
+    {
+     "time": "彈性安排",
+     "title": "唐吉訶德／國際通散步",
+     "kind": "visit",
+     "place": "kokusai",
+     "status": "optional",
+     "note": "視營業時間與體力彈性安排。"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "date": "2026-12-16",
+   "theme": "那霸文化散策／首里／PARCO CITY",
+   "badge": "含已預約首里城與晚餐",
+   "notes": [
+    "首里至 PARCO CITY 可比較 391 路線巴士與 Uber。",
+    "使用者先前曾於 Uber App 看見約 JPY 2,300-2,999／車的報價，僅為當時估價，須以搭乘當下 App 為準。"
+   ],
+   "items": [
+    {
+     "time": "07:30–08:15",
+     "title": "早餐（店家待確認）",
+     "kind": "visit",
+     "start": "07:30",
+     "end": "08:15",
+     "status": "pending"
+    },
+    {
+     "time": "08:30–09:15",
+     "title": "波上宮",
+     "kind": "visit",
+     "place": "naminoue",
+     "start": "08:30",
+     "end": "09:15"
+    },
+    {
+     "time": "09:50–11:20",
+     "title": "牧志公設市場",
+     "kind": "visit",
+     "place": "makishi",
+     "start": "09:50",
+     "end": "11:20"
+    },
+    {
+     "time": "11:20–12:30",
+     "title": "壺屋通（やちむん通り）",
+     "kind": "visit",
+     "place": "tsuboya",
+     "start": "11:20",
+     "end": "12:30"
+    },
+    {
+     "time": "12:30–13:15",
+     "title": "うちなー茶屋 ぶくぶく",
+     "kind": "visit",
+     "place": "bukubuku",
+     "start": "12:30",
+     "end": "13:15",
+     "status": "pending",
+     "note": "營業時間待確認。"
+    },
+    {
+     "time": "13:50–14:15",
+     "title": "首里達磨寺／西来院",
+     "kind": "visit",
+     "place": "sairaiin",
+     "start": "13:50",
+     "end": "14:15"
+    },
+    {
+     "time": "14:15–16:10",
+     "title": "首里城",
+     "kind": "reservation",
+     "place": "shurijo",
+     "start": "14:15",
+     "end": "16:10",
+     "status": "booked",
+     "note": "正殿內部已預約 15:30–15:59；4 張成人電子票，合計 JPY 4,000。",
+     "detail": "請準備四張各自的 QR code，於守禮門檢票口及正殿入口各出示一次。整體參觀建議預留約 90–120 分鐘。",
+     "important": true
+    },
+    {
+     "time": "16:10–16:50",
+     "title": "金城町石疊道",
+     "kind": "visit",
+     "place": "kinjo",
+     "start": "16:10",
+     "end": "16:50",
+     "note": "若首里城排隊延誤，可縮短此段。"
+    },
+    {
+     "time": "17:30 起",
+     "title": "PARCO CITY 購物",
+     "kind": "visit",
+     "place": "parco",
+     "start": "17:30",
+     "end": "19:00",
+     "detail": "1F 吉伊卡哇餐廳；2F niko and...；3F Shisa Okinawa／風獅爺商品。"
+    },
+    {
+     "time": "19:00",
+     "title": "吉伊卡哇餐廳 4 人 BOX 沙發座",
+     "kind": "reservation",
+     "place": "parco",
+     "start": "19:00",
+     "status": "booked",
+     "note": "餐券面額 JPY 6,000。",
+     "important": true
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "date": "2026-12-17",
+   "theme": "沖繩中北部巴士一日遊／國際通晚餐",
+   "badge": "團體巴士行程",
+   "notes": [
+    "停靠時間依商品頁與導遊指示；未提供時刻的站點標示「其後」。",
+    "當日交通可能造成時間及停留調整；實際以供應商通知為準。"
+   ],
+   "items": [
+    {
+     "time": "08:35",
+     "title": "Palette Kumoji 集合",
+     "kind": "transport",
+     "place": "palette",
+     "start": "08:35",
+     "end": "08:45",
+     "status": "booked",
+     "note": "四人訂購已完成。08:45 準時出發。",
+     "important": true
+    },
+    {
+     "time": "08:45",
+     "title": "中北部巴士出發",
+     "kind": "transport",
+     "place": "palette",
+     "start": "08:45",
+     "note": "前往美麗海水族館。"
+    },
+    {
+     "time": "其後",
+     "title": "沖繩美麗海水族館",
+     "kind": "visit",
+     "place": "churaumi",
+     "note": "停留約 150 分鐘。行程資料列為包含入場。海豚表演參考 11:30／13:00；午餐自理，商品說明約 10 分鐘"
+    },
+    {
+     "time": "其後",
+     "title": "古宇利島海灘＋KOURI SHRIMP 蝦蝦飯",
+     "kind": "visit",
+     "place": "kouri_shrimp",
+     "status": "confirmed",
+     "note": "停留約 20 分鐘。行程資料列為包含入場。已確認可步行前往取餐（店舖 2F）。",
+     "detail": "當日日本時間 11:00 起用官方 App 下單並付款。依指定時間取餐，完成後依導遊指示準時返回集合點。",
+     "important": true
+    },
+    {
+     "time": "其後",
+     "title": "御果子御殿（恩納店）",
+     "kind": "visit",
+     "place": "onna_goten",
+     "note": "停留約 20 分鐘。快速購買紅芋點心與伴手禮"
+    },
+    {
+     "time": "其後",
+     "title": "萬座毛",
+     "kind": "visit",
+     "place": "manzamo",
+     "note": "停留約 20 分鐘。門票未包含。",
+     "fee": "JPY 100／人"
+    },
+    {
+     "time": "其後",
+     "title": "美國村",
+     "kind": "visit",
+     "place": "american",
+     "note": "停留約 50 分鐘。行程資料列為包含入場。自由活動時間短，以拍照、少量購物及簡單用餐為主"
+    },
+    {
+     "time": "約 19:25",
+     "title": "縣廳前解散",
+     "kind": "transport",
+     "place": "palette",
+     "start": "19:25",
+     "note": "依路況可能變動。"
+    },
+    {
+     "time": "19:25 起",
+     "title": "國際通晚餐",
+     "kind": "visit",
+     "place": "kokusai"
+    },
+    {
+     "time": "晚餐後",
+     "title": "國際通／平和通散步、伴手禮",
+     "kind": "visit",
+     "place": "kokusai",
+     "status": "optional"
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "date": "2026-12-18",
+   "theme": "那霸返台",
+   "badge": "返程日",
+   "notes": [],
+   "items": [
+    {
+     "time": "07:45–08:00",
+     "title": "退房並前往那霸機場",
+     "kind": "transport",
+     "place": "hotel",
+     "start": "07:45",
+     "end": "08:00",
+     "status": "estimate",
+     "note": "行程估算，請依當日交通及航空公司規定調整。"
+    },
+    {
+     "time": "08:15–08:30",
+     "title": "目標抵達機場",
+     "kind": "visit",
+     "place": "oka_intl",
+     "start": "08:15",
+     "end": "08:30",
+     "status": "estimate",
+     "note": "先完成報到與託運，再採買。"
+    },
+    {
+     "time": "10:30",
+     "title": "OKA 那霸起飛 · IT729",
+     "kind": "transport",
+     "place": "oka_intl",
+     "start": "10:30",
+     "status": "confirmed",
+     "note": "Tigerair Taiwan · Airbus A320 · 經濟艙"
+    },
+    {
+     "time": "11:20",
+     "title": "抵達 KHH 高雄",
+     "kind": "transport",
+     "place": "khh",
+     "start": "11:20",
+     "status": "confirmed",
+     "note": "台灣時間。",
+     "tz": "+08:00"
+    }
+   ]
+  }
+ ],
+ "tour": {
+  "title": "沖繩中北部巴士一日遊：美麗海水族館＋古宇利島＋萬座毛＋美國村",
+  "status": "booked",
+  "meeting": "Palette Kumoji／久茂地百貨，沖繩縣廳前對面、日本租車前",
+  "meeting_time": "08:35",
+  "departure_time": "08:45",
+  "return_time": "19:25",
+  "return_place": "沖繩縣廳前／Palette Kumoji 對面",
+  "alt_meetings": [
+   {
+    "place": "Omoromachi DFS T 廣場／青山洋服對面",
+    "meeting_time": "09:05",
+    "departure_time": "09:15"
+   },
+   {
+    "place": "美國村／北谷觀光協會前",
+    "meeting_time": "09:45",
+    "departure_time": "09:55"
+   }
+  ],
+  "alt_return": {
+   "time": "19:05",
+   "place": "Omoromachi Station Pedestrian Deck",
+   "note": "商品頁曾列出的另一個解散點；目前以 19:25 縣廳前為準。"
+  },
+  "notes": [
+   "四人訂購完成，集合點為 Palette Kumoji，請準時抵達。",
+   "當日交通可能造成時間及停留調整；實際以供應商通知為準。"
+  ],
+  "cancellation": "日本時間 2026/12/12 00:00 前可免費取消（即 12/11 結束前；台灣時間 12/11 23:00）。之後不可退款、不可部分退款。折扣訂單的取消費以折扣前原價計算，但不超過已付金額。"
+ },
+ "kouri": {
+  "place": "kouri_shrimp",
+  "order_opens": "2026-12-17T11:00:00+09:00",
+  "steps": [
+   "當日 11:00 起開放 App 下單",
+   "選擇餐點與取餐時間",
+   "App 內付款",
+   "依指定時間到店舖 2F 取餐",
+   "完成後依導遊指示返回巴士集合點"
+  ],
+  "notes": [
+   "12/17 當日 11:00 起才開放 mobile order；無法提前幾天完成 12/17 訂單。",
+   "手機 App 可免現場櫃檯排隊點餐，但仍須按指定時間到店舖 2F 取餐；若到時間仍未收到通知，可詢問店員。",
+   "請預留步行往返與取餐時間，完成後依導遊指示準時返回集合點，不要延誤巴士。"
+  ],
+  "info_url": "https://lovesokinawa.co.jp/archives/374.html",
+  "website": "https://lovesokinawa.co.jp/"
+ },
+ "bookings": [
+  {
+   "id": "chiikawa",
+   "title": "吉伊卡哇餐廳 BOX 沙發座",
+   "date": "2026-12-16",
+   "place": "parco",
+   "status": "booked",
+   "time": "19:00",
+   "seats": 4,
+   "paid": {
+    "amount": 1380,
+    "currency": "TWD"
+   },
+   "note": "餐券面額 JPY 6,000。"
+  },
+  {
+   "id": "shuri",
+   "title": "首里城正殿參觀時段",
+   "date": "2026-12-16",
+   "place": "shurijo",
+   "status": "booked",
+   "time": "15:30–15:59",
+   "seats": 4,
+   "source": "https://oki-park.jp/shurijo/ticket_guide/",
+   "paid": {
+    "amount": 4000,
+    "currency": "JPY"
+   },
+   "note": "守禮門檢票口及正殿入口各出示一次電子票 QR code；四張票各有獨立 QR code。QR code 只存在個人裝置。"
+  },
+  {
+   "id": "tour",
+   "title": "中北部巴士一日遊",
+   "date": "2026-12-17",
+   "place": "palette",
+   "status": "booked",
+   "time": "08:35 集合／08:45 出發",
+   "seats": 4,
+   "paid": {
+    "amount": 6892,
+    "currency": "TWD"
+   },
+   "note": "08:35 集合／08:45 出發。取消期限見下方。"
+  },
+  {
+   "id": "buchi",
+   "title": "Buchi 久茂地店晚餐",
+   "date": "2026-12-15",
+   "place": "kumoji",
+   "status": "pending",
+   "note": "班機 19:55 抵達，訂位與最後點餐時間待確認。"
+  }
+ ],
+ "deadlines": [
+  {
+   "id": "tour-cancel",
+   "title": "巴士一日遊免費取消截止",
+   "at": "2026-12-12T00:00:00+09:00",
+   "note": "台灣時間 12/11 23:00。逾期不可退款。"
+  },
+  {
+   "id": "kouri-open",
+   "title": "KOURI SHRIMP 開放下單",
+   "at": "2026-12-17T11:00:00+09:00",
+   "note": "台灣時間 10:00。",
+   "url": "https://lovesokinawa.co.jp/archives/374.html"
+  }
+ ],
+ "todo": [
+  {
+   "id": "tour",
+   "priority": "high",
+   "task": "中北部巴士一日遊已訂購；保留憑證",
+   "done": true
+  },
+  {
+   "id": "shuri",
+   "priority": "high",
+   "task": "首里城正殿 15:30–15:59 已預約，4 張電子票已購買",
+   "done": true
+  },
+  {
+   "id": "buchi",
+   "priority": "high",
+   "task": "確認 12/15 Buchi 晚餐訂位與最後點餐時間，必要時找替代",
+   "done": false,
+   "due": "2026-12-12T23:59:00+09:00",
+   "cta": {
+    "label": "查看地圖",
+    "url": "https://www.google.com/maps/search/?api=1&query=Buchi%20%E4%B9%85%E8%8C%82%E5%9C%B0"
+   }
+  },
+  {
+   "id": "breakfast",
+   "priority": "medium",
+   "task": "確認 12/16 早餐地點及ぶくぶく茶屋營業時間",
+   "done": false,
+   "due": "2026-12-14T23:59:00+09:00"
+  },
+  {
+   "id": "transport",
+   "priority": "medium",
+   "task": "核對 12/16 各段交通、391 巴士班次或 Uber 即時報價",
+   "done": false,
+   "due": "2026-12-14T23:59:00+09:00"
+  },
+  {
+   "id": "food",
+   "priority": "medium",
+   "task": "準備水族館快速午餐（停留中午時段，午餐自理）",
+   "done": false,
+   "due": "2026-12-16T23:59:00+09:00"
+  },
+  {
+   "id": "flight",
+   "priority": "medium",
+   "task": "確認虎航回程報到、托運規則及機場抵達時間",
+   "done": false,
+   "due": "2026-12-17T20:00:00+09:00",
+   "cta": {
+    "label": "台灣虎航官網",
+    "url": "https://www.tigerairtw.com/"
+   }
+  },
+  {
+   "id": "cash",
+   "priority": "low",
+   "task": "依旅程實際支出補齊交通費與四人分帳",
+   "done": false,
+   "due": "2026-12-31T23:59:00+09:00"
+  },
+  {
+   "id": "foodlist",
+   "priority": "medium",
+   "task": "確認牧志市場與美國村美食優先順序及營業時間",
+   "done": false,
+   "due": "2026-12-14T23:59:00+09:00"
+  },
+  {
+   "id": "kouriSupplier",
+   "priority": "high",
+   "task": "已確認古宇利島可步行往返 KOURI SHRIMP 取餐",
+   "done": true
+  },
+  {
+   "id": "kouriOrder",
+   "priority": "high",
+   "task": "KOURI SHRIMP 官方 App 下單並付款，取餐時間配合巴士",
+   "done": false,
+   "due": "2026-12-17T11:00:00+09:00",
+   "due_label": "開放下單",
+   "cta": {
+    "label": "App 點餐說明",
+    "url": "https://lovesokinawa.co.jp/archives/374.html"
+   }
+  }
+ ],
+ "expenses": [
+  {
+   "title": "4 人台灣虎航來回機票",
+   "category": "機票",
+   "amount": 22192,
+   "currency": "TWD",
+   "status": "unconfirmed",
+   "note": "每人 NT$5,548"
+  },
+  {
+   "title": "THE NEST NAHA 3 晚住宿",
+   "category": "住宿",
+   "amount": 433.64,
+   "currency": "USD",
+   "status": "unconfirmed",
+   "note": "每人 US$108.41"
+  },
+  {
+   "title": "吉伊卡哇餐廳餐券／BOX 座預約",
+   "category": "餐飲",
+   "amount": 1380,
+   "currency": "TWD",
+   "status": "paid",
+   "note": "餐券面額 JPY 6,000"
+  },
+  {
+   "title": "中北部巴士一日遊（4 人）",
+   "category": "交通",
+   "amount": 6892,
+   "currency": "TWD",
+   "status": "paid"
+  },
+  {
+   "title": "萬座毛入場費",
+   "category": "門票",
+   "amount": 400,
+   "currency": "JPY",
+   "status": "on_site",
+   "note": "每人 JPY 100，四人 JPY 400"
+  },
+  {
+   "title": "首里城正殿內部參觀（4 張）",
+   "category": "門票",
+   "amount": 4000,
+   "currency": "JPY",
+   "status": "paid",
+   "note": "每張 JPY 1,000"
+  }
+ ],
+ "transport": {
+  "principles": [
+   "不租車。",
+   "短程比較步行、Yui Rail、路線巴士與 Uber。",
+   "四人共乘 Uber 時以 App 當下總價除以四比較；確認乘客與行李空間。",
+   "第三天景點間接駁由團體行程處理。"
+  ],
+  "routes": [
+   {
+    "origin": "那霸機場（OKA）",
+    "destination": "THE NEST NAHA／旭橋站",
+    "mode": "Yui Rail 單軌電車＋步行",
+    "time": "未記錄",
+    "status": "先前整理票價，出發前重新核對",
+    "note": "飯店距旭橋站步行約 4–7 分鐘；四人搭乘前確認行李與車型。",
+    "alternative": "Uber／計程車：需依當下 App 報價及行李量評估。",
+    "fare": "JPY 290（每人單程）；四人 JPY 1,160"
+   },
+   {
+    "origin": "THE NEST NAHA",
+    "destination": "Palette Kumoji／縣廳前集合點",
+    "mode": "Uber／計程車",
+    "time": "約 4 分鐘（使用者估計）",
+    "status": "使用者估計，非即時路況保證",
+    "note": "第三天 08:35 集合、08:45 出發；商品頁提醒提前 10 分鐘抵達。車資未記錄。",
+    "alternative": "步行路線與當日叫車狀況可再比較。",
+    "fare": "未記錄"
+   },
+   {
+    "origin": "首里城周邊",
+    "destination": "SAN-A PARCO CITY",
+    "mode": "Uber／計程車",
+    "time": "未記錄",
+    "status": "歷史 App 報價，非固定車資",
+    "note": "搭車前確認上車點、車型、行李空間及 App 即時報價。",
+    "alternative": "391 路線巴士；班次及票價出發前再確認。",
+    "fare": "JPY 2,300–2,999（每車；先前曾在 Uber App 看見的估價）；每人約 JPY 575–750"
+   }
+  ]
+ },
+ "food": [
+  {
+   "name": "ポーたま 牧志市場店",
+   "category": "豬肉蛋飯糰",
+   "address": "2-8-35 Matsuo, Naha, Okinawa 900-0014, Japan",
+   "hours": "每日 07:00–20:00",
+   "fit": "很適合 Day 2",
+   "notes": "排在 09:50–11:20 牧志公設市場時段，當早餐／早午餐或逛市場後外帶；熱門時段可能排隊。",
+   "source": "https://porktamago.com/shop/001-mks/",
+   "area": "那霸・牧志市場",
+   "bucket": "naha"
+  },
+  {
+   "name": "とんかつ 小やじ",
+   "category": "炸豬排",
+   "address": "2-8-34 Matsuo, Naha, Okinawa 900-0014, Japan",
+   "hours": "近期公開資訊多列 11:00–18:00，週三公休；店家資訊有差異",
+   "fit": "本次較難排入",
+   "notes": "12/16 是週三公休日；12/15 晚抵達、12/17 約 19:25 才回那霸，均不適合目前時間表。出發前可查看官方 Instagram 是否臨時調整。",
+   "source": "https://tabelog.com/okinawa/A4701/A470101/47032253/",
+   "area": "那霸・牧志市場",
+   "bucket": "naha"
+  },
+  {
+   "name": "KOURI SHRIMP（古宇利島蝦蝦飯）",
+   "category": "蒜香蝦蝦飯／必吃",
+   "address": "314 Kouri, Nakijin, Kunigami District, Okinawa 905-0406, Japan",
+   "hours": "官方店家資訊及近期店家資料列 11:00–16:00；出發前再確認公告",
+   "fit": "Day 3 必吃，已確認可步行前往取餐",
+   "notes": "已安裝官方 App。12/17 當日 11:00 起開放 mobile order，選擇取餐時間並預付，到店舖 2F 取餐。行前會議已確認可從古宇利島海灘步行前往店舖；請預留步行往返與取餐時間，並依導遊指示準時返回巴士集合點。",
+   "source": "https://lovesokinawa.co.jp/archives/374.html",
+   "area": "古宇利島・Day 3 必吃",
+   "bucket": "kouri",
+   "badge": "Day 3 必吃",
+   "phone": "+81-980-56-1242"
+  },
+  {
+   "name": "Taco Rice Cafe Kijimuna タコライスcafe きじむなぁ デポアイランド店",
+   "category": "塔可飯",
+   "address": "Depot Island Building C 2F, 9-1 Mihama, Chatan, Okinawa, Japan",
+   "hours": "參考 11:00–22:00（最後點餐約 21:30）",
+   "fit": "可安排正餐",
+   "notes": "可考慮招牌 Omutaco；美國村約 50 分鐘，需留意排隊與內用時間。",
+   "source": "https://www.depot-island.co.jp/en/areamap/",
+   "area": "北谷・美國村／Depot Island",
+   "bucket": "american"
+  },
+  {
+   "name": "Blue Seal Depot Island ブルーシール デポアイランド",
+   "category": "冰淇淋",
+   "address": "Depot Island Building D 2F, 9-1 Mihama, Chatan, Okinawa, Japan",
+   "hours": "11:00–23:00，全年營業",
+   "fit": "可安排甜點",
+   "notes": "位於 Depot Island，可作為 Kijimuna 後的甜點站；紅芋、鹽餅乾等沖繩口味可優先留意。",
+   "source": "https://www.depot-island.co.jp/en/shop/blue-seal-depot-island/",
+   "area": "北谷・美國村／Depot Island",
+   "bucket": "american"
+  },
+  {
+   "name": "ポーたま 北谷アメリカンビレッジ店",
+   "category": "豬肉蛋飯糰",
+   "address": "Depot Island Seaside Building 1F, 9-21 Mihama, Chatan, Okinawa, Japan",
+   "hours": "每日 07:00–20:00",
+   "fit": "可快速外帶",
+   "notes": "現點現做，適合簡單墊胃或外帶；注意排隊與製作時間。",
+   "source": "https://www.depot-island.co.jp/shop/porktamago/",
+   "area": "北谷・美國村／Depot Island",
+   "bucket": "american"
+  },
+  {
+   "name": "BENSON'S",
+   "category": "熱狗堡",
+   "address": "Depot Island B Building 1F, 9-2 Mihama, Chatan, Okinawa, Japan",
+   "hours": "每日 11:00–22:00",
+   "fit": "可快速輕食",
+   "notes": "牛肉香腸熱狗堡；和其他 Depot Island 店家可步行串接。",
+   "source": "https://www.depot-island.co.jp/shop/bensons/",
+   "area": "北谷・美國村／Depot Island",
+   "bucket": "american"
+  },
+  {
+   "name": "ポーたま 沖縄本部町店",
+   "category": "豬肉蛋飯糰",
+   "address": "Okinawa Hanasaki Marche, 1421-5 Yamagawa, Motobu, Okinawa 905-0205, Japan",
+   "hours": "每日 07:00–20:00（最後點餐 19:30）",
+   "fit": "水族館附近的條件式選項",
+   "notes": "官方資料列距美麗海水族館約 5 分鐘車程；現行團體行程未安排 Hanasaki Marche，需先確認巴士停靠或接駁，且午餐時間有限。",
+   "source": "https://porktamago.com/shop/008-mtb/",
+   "area": "本部町・恩納村・北谷宮城",
+   "bucket": "others"
+  },
+  {
+   "name": "Blue Entrance Kitchen 沖縄総本店",
+   "category": "創意塔可",
+   "address": "32-1 Maeganeku, Onna, Kunigami District, Okinawa 904-0414, Japan",
+   "hours": "11:00–15:00、17:00–21:00；官網未列固定休息日",
+   "fit": "地理上接近、目前未安排停留",
+   "notes": "恩納村前兼久，接近第三天恩納／萬座毛區域；團體巴士目前沒有此店停靠，需向供應商確認，不可假設可自行下車。",
+   "source": "https://www.blue-entrance-kitchen.com/zh/locations/",
+   "area": "本部町・恩納村・北谷宮城",
+   "bucket": "others"
+  },
+  {
+   "name": "浜屋そば",
+   "category": "沖繩麵",
+   "address": "2-99 Miyagi, Chatan, Okinawa 904-0113, Japan",
+   "hours": "10:00–17:30（最後點餐 17:00）；公休日不固定",
+   "fit": "需要另外繞行",
+   "notes": "位於北谷宮城海岸，不在 Depot Island 內；需額外交通，不適合目前美國村約 50 分鐘的團遊停留。",
+   "source": "https://www.okinawastory.jp/gourmet/600004584",
+   "area": "本部町・恩納村・北谷宮城",
+   "bucket": "others"
+  },
+  {
+   "name": "ポーたま 那覇空港国際線フードコート店",
+   "category": "豬肉蛋飯糰",
+   "address": "North Food Court, International Area 4F, Naha Airport, 150 Kagamizu, Naha, Okinawa 901-0142, Japan",
+   "hours": "每日 07:00–20:00",
+   "fit": "返台前可買",
+   "notes": "在國際線區域 4F North Food Court；先完成報到／託運，再依機場動線決定是否前往。",
+   "source": "https://porktamago.com/shop/005-nfc/",
+   "area": "那霸機場・返台採買",
+   "bucket": "airport"
+  },
+  {
+   "name": "沖縄ミレメーレ 那覇空港店",
+   "category": "蘋果派",
+   "address": "Yuinichi Street, International Area 2F, Naha Airport, 150 Kagamizu, Naha, Okinawa 901-0142, Japan",
+   "hours": "每日 07:00–20:30",
+   "fit": "本次優先採買",
+   "notes": "蘋果派列為本次回程優先採買項目；回程日早上有機會採買，仍須優先處理報到、託運與安檢。",
+   "source": "https://no1marco.com/access/",
+   "area": "那霸機場・返台採買",
+   "bucket": "airport",
+   "badge": "回程優先採買"
+  },
+  {
+   "name": "塩屋（まーすやー）那覇空港店",
+   "category": "伴手禮／鹽味商品",
+   "address": "Yuinichi Street, Terminal 2F, Naha Airport, 150 Kagamizu, Naha, Okinawa 901-0142, Japan",
+   "hours": "每日 07:00–20:30",
+   "fit": "返台前可順手採買",
+   "notes": "販售各地鹽品、鹽味點心與雪鹽霜淇淋；官方提醒店內沒有販售雪鹽ちんすこう。",
+   "source": "https://www.ma-suya.net/store/okinawa_nahakuko/",
+   "area": "那霸機場・返台採買",
+   "bucket": "airport"
+  }
+ ],
+ "prep": {
+  "clothing": [
+   "短袖或薄長袖打底，加薄毛衣／針織衫；外層帶輕便防風外套。",
+   "攜帶摺疊傘或輕便雨衣，鞋子以好走、防滑為主。",
+   "古宇利島、萬座毛等海岸景點風較明顯，外套放在隨身包。"
+  ],
+  "sections": [
+   {
+    "title": "入境與重要文件",
+    "items": [
+     "確認護照效期及電子機票、住宿、活動預約資料。",
+     "出發前確認 Visit Japan Web 官方最新流程，並保留必要資料的離線截圖。"
+    ]
+   },
+   {
+    "title": "付款與現金",
+    "items": [
+     "確認信用卡海外交易功能與付款設定；實際支援方式依店家為準。",
+     "市場、小店及臨時狀況可能需要日圓現金，不建議只依賴單一付款方式。"
+    ]
+   },
+   {
+    "title": "免稅購物（2026/11/1 起新制）",
+    "items": [
+     "在店內先支付含稅價，離境時辦理手續後退稅。",
+     "離境手續須在報到託運「之前」完成，免稅品須隨身帶出境。",
+     "同一店舖同一天未稅滿 JPY 5,000；購買後 90 天內出境。",
+     "建議出發前在 Visit Japan Web 確認操作方式。"
+    ]
+   },
+   {
+    "title": "網路與電源",
+    "items": [
+     "確認 eSIM 或實體 SIM 方案及手機支援情況。",
+     "行動電源每人最多 2 顆，只能隨身攜帶、不可託運，機上禁止使用。出發前再看台灣虎航公告。"
+    ]
+   },
+   {
+    "title": "常備用品",
+    "items": [
+     "依自身需求準備常用藥品；處方藥保留原包裝並確認入境規定。"
+    ]
+   },
+   {
+    "title": "行李整理",
+    "items": [
+     "薄長袖／針織衫與輕便防風外套。",
+     "摺疊傘或輕便雨衣。",
+     "好走、防滑的鞋。",
+     "護照、電子機票、住宿與活動預約資料。",
+     "eSIM／SIM、行動電源與日圓現金。",
+     "個人常備藥品。",
+     "首里城正殿內部參觀電子票：四張獨立 QR code，請各自保存在手機或下載票券，入場時依指示出示。"
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "latitude": 26.2124,
+  "longitude": 127.6809,
+  "normal": "那霸 12 月平年值：均溫 19°C、高溫 21.5°C、低溫 16.8°C。"
+ },
+ "emergency": [
+  {
+   "label": "日本警察",
+   "tel": "110",
+   "note": "緊急事件"
+  },
+  {
+   "label": "日本消防／救護車",
+   "tel": "119",
+   "note": "緊急事件"
+  },
+  {
+   "label": "台北駐日經濟文化代表處那霸分處・急難救助",
+   "tel": "+81-80-8056-0122",
+   "note": "僅限重大急難事件。日本當地撥 080-8056-0122",
+   "source": "https://www.boca.gov.tw/sp-foof-countrycp-03-33-90862-03-1.html"
+  },
+  {
+   "label": "那霸分處・一般洽詢",
+   "tel": "+81-98-862-7008",
+   "note": "沖縄県那覇市久茂地3-15-9 アルテビル那覇6階",
+   "source": "https://www.boca.gov.tw/sp-foof-countrycp-03-33-90862-03-1.html"
+  },
+  {
+   "label": "JNTO Japan Visitor Hotline（可用中文）",
+   "tel": "+81-50-3816-2787",
+   "note": "24 小時",
+   "source": "https://www.japan.travel/en/plan/hotline/"
+  },
+  {
+   "label": "飯店 THE NEST 那覇",
+   "tel": "+81-98-869-8015",
+   "note": "出發前以訂房確認信再核對",
+   "source": "https://www.jalan.net/yad305301/"
+  },
+  {
+   "label": "KOURI SHRIMP",
+   "tel": "+81-980-56-1242",
+   "note": "取餐問題"
+  }
+ ],
+ "links": [
+  {
+   "label": "首里城官方門票與預約",
+   "url": "https://oki-park.jp/shurijo/ticket_guide/"
+  },
+  {
+   "label": "JAPAN ODE｜首里城參觀攻略",
+   "url": "https://thejapanode.com/zh-tw/guides/shuri-castle-guide"
+  },
+  {
+   "label": "沖繩行前準備參考",
+   "url": "https://blueice.tw/okinawa/"
+  },
+  {
+   "label": "KOURI SHRIMP 官方網站",
+   "url": "https://lovesokinawa.co.jp/"
+  },
+  {
+   "label": "KOURI SHRIMP Mobile Order 說明",
+   "url": "https://lovesokinawa.co.jp/archives/374.html"
+  },
+  {
+   "label": "日本觀光廳｜免稅新制",
+   "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html"
+  },
+  {
+   "label": "Open-Meteo 天氣預報",
+   "url": "https://open-meteo.com/"
+  }
+ ]
+}
