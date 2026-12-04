@@ -60,7 +60,8 @@ export function homeLive(data, checks, now) {
   const dated = [
     ...data.deadlines.map((d) => ({ at: d.at, title: d.title, note: d.note, url: d.url, label: "詳情" })),
     ...data.todo.filter((t) => t.due && !isDone(t, checks)).map((t) => ({ at: t.due, title: t.task, note: t.due_label || "建議完成時間", url: t.cta?.url, label: t.cta?.label, task: t.id })),
-  ]// Overdue tasks stay visible before departure; during the trip they drop off after a day.
+  ]
+    // Overdue tasks stay visible before departure; during the trip they drop off after a day.
     .filter((d) => phase.phase !== "after" && (new Date(d.at) > now || (d.task && (phase.phase === "before" || now - new Date(d.at) < 86400e3)))).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 5);
 
   return `<section class="card today-card">${today}</section>` + (dated.length ? section("接下來的期限", "日本時間") +
