@@ -22,6 +22,15 @@ for (const width of [360, 390, 768, 1440]) {
   assert.equal(await page.locator("#page-home .day-preview [data-day]").count(), 4);
   await overflow("home"); await shot("today");
 
+  // P0-1: every bottom-nav button keeps its text label; "more" keeps a valid aria-expanded.
+  if (width <= 820) {
+    const labels = await page.locator(".mobile-bottom button").allInnerTexts();
+    assert.ok(labels.length === 5 && labels.every((t) => t.trim()), "bottom nav labels");
+    assert.equal(await page.locator("[data-open-more]").getAttribute("aria-expanded"), "false");
+  }
+  // P0-2: no raw status enum reaches the screen.
+  assert.doesNotMatch(await page.locator("#app-content").textContent(), /confirmed_by_user|paid_and_booked|reservation_not|walk_access/);
+
   await page.locator(".today-card [data-driver]").first().click();
   assert.ok(await page.locator("#driver-dialog").isVisible());
   await shot("driver");
@@ -46,6 +55,10 @@ for (const width of [360, 390, 768, 1440]) {
   await page.reload();
   assert.ok(await page.locator("input[data-task=buchi]").isChecked(), "checklist must persist");
 
+  // P0-3: a task ticked on the checklist reads as done and leaves the home deadlines.
+  assert.match(await page.locator(".task-item.done:has([data-task=buchi])").innerText(), /已完成/);
+  assert.equal(await page.locator("#home-live [data-done=buchi]").count(), 0);
+
   await page.goto(BASE + "#food");
   await page.locator("[data-food-filter=american]").click();
   assert.equal(await page.locator(".food-card:visible").count(), 4);
@@ -53,6 +66,13 @@ for (const width of [360, 390, 768, 1440]) {
   assert.deepEqual(errors, [], `${width}: page errors`);
   await context.close();
 }
+
+// P0-6: reduced motion turns off smooth scrolling and the ambient canvas.
+const calm = await browser.newPage({ reducedMotion: "reduce" });
+await calm.goto(BASE);
+await calm.waitForSelector("#page-home .today-card");
+assert.deepEqual(await calm.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.querySelector("#ocean-atmosphere")).display]), ["auto", "none"]);
+await calm.close();
 
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();

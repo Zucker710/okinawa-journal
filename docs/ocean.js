@@ -469,7 +469,9 @@
   function heroResize() {
     if (!heroCanvas || !heroHost) return;
     const rect = heroHost.getBoundingClientRect();
-    heroWidth = Math.max(1, rect.width); heroHeight = Math.max(1, rect.height);
+    const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+    if (w === heroWidth && h === heroHeight) return;
+    heroWidth = w; heroHeight = h;
     heroDpr = Math.min(window.devicePixelRatio || 1, smallScreen() ? 1.12 : 1.35);
     heroCanvas.width = Math.round(heroWidth * heroDpr);
     heroCanvas.height = Math.round(heroHeight * heroDpr);
