@@ -1,5 +1,6 @@
 // Page templates. Every dynamic value goes through esc().
-import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, untilStart, japanDate, isDone, timeLeft, mapUrl, routeUrl, dayRoute } from "./lib.js";
+import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, untilStart, japanDate, isDone, timeLeft, mapUrl, routeUrl, dayRoute, tourInfo, cleanTour, japanClock } from "./lib.js";
+import { islandMap } from "./art.js";
 
 const pill = (text, kind = "") => `<span class="pill ${kind}">${esc(text)}</span>`;
 const statusPill = (s) => (s ? pill(`${STATUS[s][2]} ${STATUS[s][0]}`, STATUS[s][1]) : "");
@@ -23,24 +24,26 @@ const paragraphs = (list) => list.map((x) => `<p>• ${esc(x)}</p>`).join("");
 function placeActions(data, id) {
   const p = data.places[id];
   if (!p || p.area) return "";
-  return `<div class="food-actions">${ext(mapUrl(p.query), "Google Maps")}<button type="button" class="link-button" data-driver="${esc(id)}">給司機看</button></div>`;
+  return `<div class="food-actions">${ext(mapUrl(p.query), "地圖")}<button type="button" class="link-button" data-driver="${esc(id)}">給司機看</button></div>`;
 }
 
 /* ---------- Home ---------- */
-export function home(data) {
+export function home(data, now) {
+  const before = tripPhase(data.meta, now).phase === "before";
   const { outbound, return: back, airline } = data.flights;
   const hotel = data.places[data.hotel.place];
   const flight = (f, label) => `<div class="small">${label} · ${fmtDate(f.date)} · ${esc(f.flight_number)}</div>
     <div class="flight-row"><div><div class="airport-code">${f.from}</div></div>
     <div class="flight-middle"><span>${f.departure_local} → ${f.arrival_local}</span><div class="flight-line"></div><small class="micro">${esc(f.aircraft)} · ${esc(f.cabin_class)}</small></div>
     <div style="text-align:right"><div class="airport-code">${f.to}</div></div></div>`;
+  const live = `<div id="home-live"></div>`;
+  const weatherBlock = section("天氣預報", "那霸") + `<section class="card" data-weather></section>`;
+  const cover = `<section class="hero" aria-label="沖繩旅行封面"><div class="hero-copy">
+      <h2>把海風，<br>留進四日旅程。</h2><p class="hero-desc">虛線是第 3 天的巴士路線，數字是停靠順序。</p>
+      <button type="button" class="soft-button" data-day="3">看第 3 天行程</button></div>
+      <div class="hero-visual">${islandMap()}</div></section>`;
   return heading("THE JOURNEY AT A GLANCE", "沖繩四日・海島旅行手冊", `${data.meta.travelers} 人同行｜${fmtDate(data.meta.start)}–${fmtDate(data.meta.end)}｜不自駕`) +
-    `<div id="home-live"></div>
-    <section class="hero" aria-label="沖繩旅行封面"><div class="hero-copy"><div class="eyebrow">OKINAWA · JAPAN · 2026</div>
-      <h2>把海風，<br>留進四日旅程。</h2><p class="hero-desc">從那霸街巷到古宇利藍海。行程、交通、餐廳與預約，集中在這本隨身手冊。</p>
-      <div class="hero-meta"><span>${fmtDate(data.meta.start)} — ${fmtDate(data.meta.end)}</span><span>${data.days.length} DAYS</span><span>${data.meta.travelers} TRAVELERS</span></div></div>
-      <div class="hero-visual"><div class="sea-caption">RYUKYU ISLANDS · 2026</div></div></section>` +
-    section("天氣預報", "那霸") + `<section class="card" data-weather></section>` +
+    (before ? cover + live + weatherBlock : live + weatherBlock + cover) +
     section("航班與住宿") +
     `<div class="grid"><section class="card span-7"><div class="card-title">✈ ${esc(airline)}</div>${flight(outbound, "去程")}<div class="rule"></div>${flight(back, "回程")}<p class="micro">起降時間均為當地時間。</p></section>
       <section class="card span-5"><div class="card-kicker">ACCOMMODATION</div><div class="hotel-name">${esc(hotel.name)}</div>
@@ -52,39 +55,65 @@ export function home(data) {
 
 const anchors = (day) => (day.anchors ? `<div class="inline-note info"><b>今天的固定時間</b>${day.anchors.map((a) => `${esc(a.time)} ${esc(a.title)}`).join("；")}</div>` : "");
 
-/** The part of the home page that changes with time and checklist state. */
-export function homeLive(data, checks, now) {
+function deadlineRows(data, checks, now, phase, limit) {
+  const rows = [
+    // A deadline tied to a task is shown once, as the task.
+    ...data.deadlines.filter((d) => !d.task).map((d) => ({ at: d.at, title: d.title, note: d.note, url: d.url, label: "詳情", opens: d.opens })),
+    ...data.todo.filter((t) => t.due && !isDone(t, checks)).map((t) => ({ at: t.due, title: t.task, note: t.due_label, url: t.cta?.url, label: t.cta?.label, task: t.id, opens: t.opens })),
+  ]
+    // Overdue tasks stay visible before departure; during the trip they drop off after a day.
+    .filter((d) => new Date(d.at) > now || (d.task && (phase === "before" || now - new Date(d.at) < 86400e3)))
+    .sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, limit);
+  return rows.length ? `<div class="action-list">${rows.map((d) => `<div class="deadline-row"><div><b>${esc(d.title)}</b><small>${fmtInstant(d.at)}${d.note ? " · " + esc(d.note) : ""}</small></div>
+      <div class="deadline-actions">${pill(timeLeft(d.at, now, d.opens), new Date(d.at) - now < 72 * 3600e3 ? "accent" : "estimate")}${d.url ? ext(d.url, d.label || "開啟") : ""}${d.task ? `<button type="button" class="link-button" data-done="${esc(d.task)}">標記完成</button>` : ""}</div></div>`).join("")}</div>` : "";
+}
+
+function tourPanel(data, day, tour, saved, checks, now) {
+  const { stops, endItem } = tour;
+  const state = cleanTour(saved, day.date, stops.length);
+  const stop = stops[state.stop];
+  const steps = `<ol class="tour-steps" aria-label="停靠進度">${stops.map((s, n) => `<li class="${n < state.stop ? "done" : n === state.stop ? "current" : ""}"${n === state.stop ? ' aria-current="step"' : ""}><i>${n + 1}</i><span class="sr-only">${esc(s.title)}${n < state.stop ? "（已離開）" : ""}</span></li>`).join("")}</ol>`;
+  const undo = state.stop || state.arrived ? `<button type="button" class="link-button" data-tour="undo">按錯了，回上一步</button>` : "";
+  if (!stop) return `<div class="tour">${steps}<div class="now-block"><div class="card-kicker">回程</div><h3>${esc(endItem.title)} · ${esc(endItem.time)}</h3><p class="small">${esc(endItem.note || "")}</p>${placeActions(data, endItem.place)}</div>${undo}</div>`;
+  let body;
+  if (!state.arrived) {
+    body = `<div class="card-kicker">前往第 ${state.stop + 1} 站</div><h3>${esc(stop.title)}</h3><p class="small">${esc(stop.note || "")}</p>
+      <button type="button" class="primary-button" data-tour="arrive">我們到了</button>`;
+  } else {
+    const left = state.back ? Math.ceil((state.back - now) / 60e3) : null;
+    body = `<div class="card-kicker">現在在第 ${state.stop + 1} 站</div><h3>${esc(stop.title)}</h3>
+      ${left === null ? `<p class="small">請填入導遊宣布的集合時間。</p>` : `<p class="countdown ${left <= 5 ? "urgent" : ""}">${left > 0 ? `剩 ${left} 分鐘` : left === 0 ? "集合時間到了" : `超過 ${-left} 分鐘`}<small>${japanClock(state.back)} 前回到車上</small></p>`}
+      <label class="back-time">導遊說的集合時間<input type="time" data-tour-time value="${state.back ? japanClock(state.back) : ""}"></label>
+      <p class="micro">未填時依表定停留 ${stop.stay} 分鐘推算，一律以導遊宣布為準。</p>
+      <button type="button" class="primary-button" data-tour="leave">上車了，往下一站</button>`;
+  }
+  return `<div class="tour">${steps}<div class="now-block">${body}${placeActions(data, stop.place)}</div>${stop.place === data.kouri.place ? callouts(data, "day" + day.day, checks) : ""}${undo}</div>`;
+}
+
+/** The part of the home page that changes with time, checklist and tour progress. */
+export function homeLive(data, checks, now, saved) {
   const phase = tripPhase(data.meta, now);
-  let today = "";
-  const featured = [];
+  if (phase.phase === "after") return `<section class="card today-card"><div class="card-title">旅程已結束</div><p class="small">歡迎回家。可到「旅費管理」整理支出。</p></section>`;
   if (phase.phase === "before") {
     const high = data.todo.filter((t) => t.priority === "high");
     const done = high.filter((t) => isDone(t, checks)).length;
-    featured.push(...data.todo.filter((t) => t.due && !isDone(t, checks)).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 2));
-    today = `<div class="card-kicker">距離出發還有 ${phase.days} 天</div><div class="readiness"><div class="ring" style="--p:${(done / high.length) * 100}" aria-hidden="true"></div><div class="card-title">高優先事項 ${done}／${high.length} 完成</div></div>
-      <div class="action-list">${featured.map((t) => `<div class="deadline-row"><div><b>${esc(t.task)}</b><small>${fmtInstant(t.due)} · ${timeLeft(t.due, now)}</small></div><div class="deadline-actions">${t.cta ? ext(t.cta.url, t.cta.label) : ""}<button type="button" class="link-button" data-done="${esc(t.id)}">標記完成</button></div></div>`).join("")}</div>`;
-  } else if (phase.phase === "during") {
-    const day = data.days.find((d) => d.date === phase.today);
+    return `<section class="card today-card"><div class="card-kicker">距離出發還有 ${phase.days} 天</div><div class="readiness"><div class="ring" style="--p:${(done / high.length) * 100}" aria-hidden="true"></div><div class="card-title">高優先事項 ${done}／${high.length} 完成</div></div>
+      <p class="small">接下來要做的事（日本時間）</p>${deadlineRows(data, checks, now, "before", 4)}</section>`;
+  }
+  const day = data.days.find((d) => d.date === phase.today);
+  const tour = tourInfo(day, now);
+  let body;
+  if (tour?.active) body = tourPanel(data, day, tour, saved, checks, now);
+  else {
     const { current, previous, between, next } = nowNext(day, now);
     const block = (label, item) => item ? `<div class="now-block"><div class="card-kicker">${label} · ${esc(item.time)}${label === "下一站" ? " · " + untilStart(day, item, now) : ""}</div><h3>${esc(item.title)}</h3>${item.note ? `<p class="small">${esc(item.note)}</p>` : ""}${statusPill(item.status)}${placeActions(data, item.place)}</div>` : "";
-    today = `<div class="card-title">TODAY · DAY 0${day.day} ${esc(day.theme)}</div>${anchors(day)}<div class="now-grid">${block("現在", current) || block("上一項", previous)}${block("下一站", next)}</div>` +
+    body = `<div class="now-grid">${block("現在", current) || block("上一項", previous)}${block("下一站", next)}</div>` +
       (between.length ? `<p class="small"><b>期間行程（時間未定）：</b>${between.map((i) => esc(i.title)).join(" → ")}</p>` : "") +
-      (!next ? `<p class="small">今天沒有其他固定時間的行程。</p>` : "") +
-      `<button type="button" class="soft-button" data-day="${day.day}">看完整時間軸</button>`;
-  } else {
-    today = `<div class="card-title">旅程已結束</div><p class="small">歡迎回家。可到「旅費管理」整理支出。</p>`;
+      (!next ? `<p class="small">今天沒有其他固定時間的行程。</p>` : "");
   }
-
-  const dated = [
-    ...data.deadlines.map((d) => ({ at: d.at, title: d.title, note: d.note, url: d.url, label: "詳情" })),
-    ...data.todo.filter((t) => t.due && !isDone(t, checks) && !featured.includes(t)).map((t) => ({ at: t.due, title: t.task, note: t.due_label || "建議完成時間", url: t.cta?.url, label: t.cta?.label, task: t.id })),
-  ]
-    // Overdue tasks stay visible before departure; during the trip they drop off after a day.
-    .filter((d) => phase.phase !== "after" && (new Date(d.at) > now || (d.task && (phase.phase === "before" || now - new Date(d.at) < 86400e3)))).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 5);
-
-  return `<section class="card today-card">${today}</section>` + (dated.length ? section("接下來的期限", "日本時間") +
-    `<div class="action-list">${dated.map((d) => `<div class="deadline-row"><div><b>${esc(d.title)}</b><small>${fmtInstant(d.at)} · ${esc(d.note || "")}</small></div>
-      <div class="deadline-actions">${pill(timeLeft(d.at, now), new Date(d.at) - now < 72 * 3600e3 ? "accent" : "estimate")}${d.url ? ext(d.url, d.label || "開啟") : ""}${d.task ? `<button type="button" class="link-button" data-done="${esc(d.task)}">標記完成</button>` : ""}</div></div>`).join("")}</div>` : "");
+  const upcoming = deadlineRows(data, checks, now, "during", 3);
+  return `<section class="card today-card"><div class="card-title">TODAY · DAY 0${day.day} ${esc(day.theme)}</div>${anchors(day)}${body}
+      <button type="button" class="soft-button" data-day="${day.day}">看完整時間軸</button></section>` + (upcoming ? section("接下來的期限", "日本時間") + upcoming : "");
 }
 
 export function weather(data, forecast) {
@@ -98,19 +127,21 @@ export function weather(data, forecast) {
 }
 
 /* ---------- Itinerary ---------- */
-export function itinerary(data, number, now, checks) {
+export function itinerary(data, number, now, checks, saved) {
   const day = data.days.find((d) => d.day === number) || data.days[0];
-  const upcoming = day.date === japanDate(now) ? nowNext(day, now).next : null;
+  const today = day.date === japanDate(now);
+  const tour = today ? tourInfo(day, now) : null;
+  const upcoming = !today ? null : tour?.active ? tour.stops[cleanTour(saved, day.date, tour.stops.length).stop] || tour.endItem : nowNext(day, now).next;
   const placeOf = (i) => (data.places[i?.place]?.area ? null : data.places[i?.place]);
   const timeline = day.items.map((i, index) => {
     const from = placeOf(day.items[index - 1]), to = placeOf(i);
     const leg = i.transit ? `<p class="transit"><b>前往方式：</b>${esc(i.transit)} ${from && to ? ext(routeUrl(from.query, to.query), "查路線") : ""}</p>` : "";
     return `<li class="timeline-item ${i.kind === "transport" ? "transport" : i.important ? "important" : ""}${i === upcoming ? " next" : ""}">
-    <div class="timeline-time">${esc(i.time)}</div><div class="timeline-rail" aria-hidden="true"><i class="timeline-dot"></i></div>
+    <div class="timeline-time${i.start ? "" : " words"}">${esc(i.time)}</div><div class="timeline-rail" aria-hidden="true"><i class="timeline-dot"></i></div>
     <div class="timeline-copy">${leg}<h3>${esc(i.title)}</h3>
     <div class="location-line">${esc(data.places[i.place]?.name || "")}${i.fee ? " · " + esc(i.fee) : ""} ${statusPill(i.status)}${i === upcoming ? pill("下一站", "ocean") : ""}</div>
     ${i.note ? `<p>${esc(i.note)}</p>` : ""}${i.detail ? `<details><summary>展開重要提醒</summary><p>${esc(i.detail)}</p></details>` : ""}
-    ${i.place === data.kouri.place ? callouts(data, "day" + day.day, checks) : ""}${placeActions(data, i.place)}</div></li>`;
+    ${i.place === data.kouri.place ? callouts(data, "day" + day.day, checks) : ""}${i.tz || i.place === day.items[index - 1]?.place ? "" : placeActions(data, i.place)}</div></li>`;
   }).join("");
   const stops = day.items.filter((i) => !i.tz).map((i) => placeOf(i)?.query).filter((q, n, all) => q && q !== all[n - 1]);
   const whole = dayRoute(stops);
@@ -174,14 +205,15 @@ function bookings(data, checks) {
 export function budget(data) {
   const groups = [["TWD", "新台幣"], ["JPY", "日圓"], ["USD", "美元"]].map(([c, name]) => {
     const rows = data.expenses.filter((e) => e.currency === c);
+    const total = rows.reduce((sum, e) => sum + e.amount, 0);
     return `<section class="currency-section"><div class="currency-heading"><h3>${c}</h3><span class="small">${name} · 不換算、不混加</span></div>
-      ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}</section>`;
+      ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}
+      <div class="expense-total"><div><b>小計</b><small>${data.meta.travelers} 人平分，每人 ${money(total / data.meta.travelers, c)}</small></div><div class="expense-amount">${money(total, c)}</div></div></section>`;
   }).join("");
   return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + groups + callout("info", "交通費尚未計入，參考值見「交通資訊」。");
 }
 
 /* ---------- Shared: priorities and emergency contacts ---------- */
-const PRIORITY = { high: "優先處理", medium: "一般確認", low: "低優先級" };
 export function emergency(data, mine) {
   const row = (c, extra = "") => `<div class="source-row"><div><b>${esc(c.label)}</b><br><small>${esc(c.note || "")}</small></div><div class="deadline-actions"><a class="soft-button" href="tel:${esc(c.tel)}">${esc(c.tel)}</a>${extra}</div></div>`;
   return `<div class="source-list">${data.emergency.map((c) => row(c)).join("")}${mine.map((c, i) => row({ ...c, note: "只存在這支手機" }, `<button type="button" class="link-button" data-remove-contact="${i}">刪除</button>`)).join("")}</div>
@@ -189,14 +221,18 @@ export function emergency(data, mine) {
     <p class="micro">自行新增的聯絡人只存在本機瀏覽器，不會上傳。</p>`;
 }
 
-function checklist(data, checks) {
+function checklist(data, checks, now) {
   const done = data.todo.filter((t) => isDone(t, checks)).length;
   const order = { high: 0, medium: 1, low: 2 };
-  const row = (id, checked, title, sub) => `<label class="task-item ${checked ? "done" : ""}"><input type="checkbox" data-task="${esc(id)}" ${checked ? "checked" : ""}><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${pill(checked ? "已完成" : "待完成", checked ? "done" : "pending")}</label>`;
+  const row = (id, checked, title, sub, flag = "") => `<label class="task-item ${checked ? "done" : ""}"><input type="checkbox" data-task="${esc(id)}" ${checked ? "checked" : ""}><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${flag}</label>`;
   const group = (title, rows) => (rows.length ? `<div class="task-group-title">${title}</div><div class="task-list">${rows.join("")}</div>` : "");
   const when = (t) => (isDone(t, checks) ? "已完成" : !t.due || japanDate(new Date(t.due)) < data.meta.start ? "出發前" : japanDate(new Date(t.due)) <= data.meta.end ? "旅途中" : "回國後");
   const sorted = [...data.todo].sort((a, b) => order[a.priority] - order[b.priority]);
-  const tasks = (name) => sorted.filter((t) => when(t) === name).map((t) => row(t.id, isDone(t, checks), t.task, PRIORITY[t.priority] + (t.due && !isDone(t, checks) ? " · " + fmtInstant(t.due) : "")));
+  const tasks = (name) => sorted.filter((t) => when(t) === name).map((t) => {
+    const done = isDone(t, checks);
+    const overdue = !done && t.due && !t.opens && new Date(t.due) <= now;
+    return row(t.id, done, t.task, done ? "已完成" : t.due ? fmtInstant(t.due) + (t.due_label ? " " + t.due_label : " 前") : "", overdue ? pill("已逾期", "pending") : !done && t.priority === "high" ? pill("優先", "pending") : "");
+  });
   return `<p class="small">${done} 項完成，尚餘 ${data.todo.length - done} 項。勾選狀態只保存在這支手機與瀏覽器。</p>
     <div class="progress-track"><div class="progress-fill" style="width:${(done / data.todo.length) * 100}%"></div></div>
     <p><button type="button" class="soft-button" data-share>分享完成進度</button></p>` +
@@ -206,12 +242,12 @@ function checklist(data, checks) {
 }
 
 /* ---------- Tickets and checklist ---------- */
-export function tickets(data, checks, tab) {
+export function tickets(data, checks, tab, now) {
   const left = data.todo.filter((t) => !isDone(t, checks)).length;
   const button = (id, label) => `<button type="button" class="filter-button ${tab === id ? "active" : ""}" aria-pressed="${tab === id}" data-tab="${id}">${label}</button>`;
   return heading("TICKETS & TO-DO", "票券與待辦", "現場要出示的預約，以及還沒完成的事。") +
     `<div class="food-filters" role="group" aria-label="切換票券或待辦">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}</div>` +
-    (tab === "todo" ? checklist(data, checks) : bookings(data, checks));
+    (tab === "todo" ? checklist(data, checks, now) : bookings(data, checks));
 }
 
 /* ---------- Preparation ---------- */

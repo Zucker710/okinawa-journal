@@ -8,7 +8,7 @@
 | `docs/data/trip.json` | **唯一**的旅程資料來源，改行程只改這裡 |
 | `docs/lib.js` / `views.js` / `app.js` | 純函式／畫面樣板／狀態與事件 |
 | `docs/sw.js` | 離線快取（網路超過 3 秒改用快取） |
-| `docs/ocean.js` | 海洋粒子動畫 |
+| `docs/art.js` | 首頁手繪風沖繩地圖（SVG） |
 | `schema/`、`scripts/validate.py` | 資料格式與隱私檢查 |
 | `tests/` | 單元測試與瀏覽器測試 |
 

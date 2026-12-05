@@ -75,12 +75,14 @@
   "naminoue": {
    "name": "波上宮",
    "ja": "波上宮",
-   "query": "波上宮"
+   "query": "波上宮",
+   "address": "沖縄県那覇市若狭1-25-11"
   },
   "makishi": {
    "name": "牧志公設市場",
    "ja": "第一牧志公設市場",
-   "query": "第一牧志公設市場"
+   "query": "第一牧志公設市場",
+   "address": "沖縄県那覇市松尾2-10-1"
   },
   "tsuboya": {
    "name": "壺屋通",
@@ -90,17 +92,20 @@
   "bukubuku": {
    "name": "うちなー茶屋 ぶくぶく",
    "ja": "うちなー茶屋 ぶくぶく",
-   "query": "うちなー茶屋 ぶくぶく"
+   "query": "うちなー茶屋 ぶくぶく",
+   "address": "沖縄県那覇市壺屋1-22-35"
   },
   "sairaiin": {
    "name": "首里達磨寺／西来院",
    "ja": "達磨寺 西来院（首里）",
-   "query": "達磨寺 西来院（首里）"
+   "query": "達磨寺 西来院（首里）",
+   "address": "沖縄県那覇市首里赤田町1-5-1"
   },
   "shurijo": {
    "name": "首里城",
    "ja": "首里城公園 守礼門",
-   "query": "首里城公園"
+   "query": "首里城公園",
+   "address": "沖縄県那覇市首里金城町1-2"
   },
   "kinjo": {
    "name": "金城町石疊道",
@@ -110,17 +115,20 @@
   "parco": {
    "name": "SAN-A PARCO CITY",
    "ja": "サンエー浦添西海岸 PARCO CITY",
-   "query": "サンエー浦添西海岸 PARCO CITY"
+   "query": "サンエー浦添西海岸 PARCO CITY",
+   "address": "沖縄県浦添市西洲3-1-1"
   },
   "palette": {
    "name": "Palette Kumoji（縣廳前集合點）",
    "ja": "パレットくもじ（沖縄県庁前）",
-   "query": "パレットくもじ（沖縄県庁前）"
+   "query": "パレットくもじ（沖縄県庁前）",
+   "address": "沖縄県那覇市久茂地1-1-1"
   },
   "churaumi": {
    "name": "沖繩美麗海水族館",
    "ja": "沖縄美ら海水族館",
-   "query": "沖縄美ら海水族館"
+   "query": "沖縄美ら海水族館",
+   "address": "沖縄県国頭郡本部町字石川424"
   },
   "kouri_beach": {
    "name": "古宇利島海灘",
@@ -137,12 +145,14 @@
   "onna_goten": {
    "name": "御果子御殿 恩納店",
    "ja": "御菓子御殿 恩納店",
-   "query": "御菓子御殿 恩納店"
+   "query": "御菓子御殿 恩納店",
+   "address": "沖縄県国頭郡恩納村瀬良垣100"
   },
   "manzamo": {
    "name": "萬座毛",
    "ja": "万座毛",
-   "query": "万座毛"
+   "query": "万座毛",
+   "address": "沖縄県国頭郡恩納村字恩納2767"
   },
   "american": {
    "name": "美國村",
@@ -197,7 +207,7 @@
      "note": "訂位及最後點餐時間待確認。"
     },
     {
-     "time": "彈性安排",
+     "time": "彈性",
      "title": "唐吉訶德／國際通散步",
      "kind": "visit",
      "place": "kokusai",
@@ -343,7 +353,8 @@
      "title": "沖繩美麗海水族館",
      "kind": "visit",
      "place": "churaumi",
-     "note": "停留約 150 分鐘。含入場。午餐自理（行程說明列約 10 分鐘）。"
+     "note": "停留約 150 分鐘。含入場。午餐自理（行程說明列約 10 分鐘）。",
+     "stay": 150
     },
     {
      "time": "第 2 站",
@@ -352,14 +363,16 @@
      "place": "kouri_shrimp",
      "status": "confirmed",
      "note": "停留約 20 分鐘。含入場。",
-     "important": true
+     "important": true,
+     "stay": 20
     },
     {
      "time": "第 3 站",
      "title": "御果子御殿（恩納店）",
      "kind": "visit",
      "place": "onna_goten",
-     "note": "停留約 20 分鐘。快速購買紅芋點心與伴手禮"
+     "note": "停留約 20 分鐘。快速購買紅芋點心與伴手禮",
+     "stay": 20
     },
     {
      "time": "第 4 站",
@@ -367,14 +380,16 @@
      "kind": "visit",
      "place": "manzamo",
      "note": "停留約 20 分鐘。門票未包含。",
-     "fee": "JPY 100／人"
+     "fee": "JPY 100／人",
+     "stay": 20
     },
     {
      "time": "第 5 站",
      "title": "美國村",
      "kind": "visit",
      "place": "american",
-     "note": "停留約 50 分鐘。含入場。自由活動時間短，以拍照、少量購物及簡單用餐為主"
+     "note": "停留約 50 分鐘。含入場。自由活動時間短，以拍照、少量購物及簡單用餐為主",
+     "stay": 50
     },
     {
      "time": "約 19:25",
@@ -580,7 +595,9 @@
    "title": "KOURI SHRIMP 開放下單",
    "at": "2026-12-17T11:00:00+09:00",
    "note": "台灣時間 10:00。",
-   "url": "https://lovesokinawa.co.jp/archives/374.html"
+   "url": "https://lovesokinawa.co.jp/archives/374.html",
+   "task": "kouriOrder",
+   "opens": true
   }
  ],
  "todo": [
@@ -669,7 +686,8 @@
    "cta": {
     "label": "App 點餐說明",
     "url": "https://lovesokinawa.co.jp/archives/374.html"
-   }
+   },
+   "opens": true
   }
  ],
  "expenses": [
@@ -678,7 +696,7 @@
    "category": "機票",
    "amount": 22192,
    "currency": "TWD",
-   "status": "unconfirmed",
+   "status": "paid",
    "note": "每人 NT$5,548"
   },
   {
@@ -686,7 +704,7 @@
    "category": "住宿",
    "amount": 433.64,
    "currency": "USD",
-   "status": "unconfirmed",
+   "status": "paid",
    "note": "每人 US$108.41"
   },
   {

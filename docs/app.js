@@ -1,10 +1,10 @@
 // State, routing and events. Templates live in views.js, pure logic in lib.js.
 import * as view from "./views.js";
-import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, isDone } from "./lib.js";
+import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, isDone, tourInfo, cleanTour, tourStep, japanDate, japanInstant } from "./lib.js";
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
-const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather" };
+const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather", tour: "oj2-tour" };
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -22,6 +22,7 @@ const state = {
   checks: cleanChecks(load(KEYS.checks, {})),
   contacts: cleanContacts(load(KEYS.contacts, [])),
   forecast: cleanForecast(load(KEYS.weather, null)),
+  tour: load(KEYS.tour, null),
 };
 
 let toastTimer;
@@ -42,11 +43,11 @@ function paint(selector, template) {
   catch (error) { console.error(error); el.innerHTML = '<div class="empty-state">這個區塊暫時無法顯示。<br><button type="button" class="soft-button" data-refresh>重新載入</button></div>'; }
 }
 
-const paintLive = () => paint("#home-live", () => view.homeLive(state.data, state.checks, now()));
+const paintLive = () => paint("#home-live", () => view.homeLive(state.data, state.checks, now(), state.tour));
 const paintWeather = () => paint("[data-weather]", () => view.weather(state.data, state.forecast));
 const paintContacts = () => ["[data-emergency]", "#emergency-body"].forEach((target) => paint(target, () => view.emergency(state.data, state.contacts)));
-const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now(), state.checks));
-const paintTickets = () => paint("#page-tickets", () => view.tickets(state.data, state.checks, state.tab));
+const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now(), state.checks, state.tour));
+const paintTickets = () => paint("#page-tickets", () => view.tickets(state.data, state.checks, state.tab, now()));
 function applyFilter() {
   let shown = 0;
   $$(".food-card").forEach((c) => { c.hidden = !foodMatches(state.data.food[c.dataset.index], state.filter); if (!c.hidden) shown++; });
@@ -97,6 +98,7 @@ function show({ page, day, tab }, focus) {
   if (tab && tab !== state.tab) { state.tab = tab; paintTickets(); }
   if (day && day !== state.day) { state.day = day; paintItinerary(); }
   sheet(false, false);
+  $$("dialog[open]").forEach((d) => d.close());
   $$(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + page));
   $$("[data-nav]").forEach((el) => {
     el.classList.toggle("active", el.dataset.nav === page);
@@ -120,7 +122,7 @@ function go(page, day) {
 function driverCard(id) {
   const p = state.data.places[id];
   $("#driver-body").innerHTML = `<p class="driver-ask" lang="ja">こちらまでお願いします。</p><p class="driver-name" lang="ja">${esc(p.ja)}</p>
-    ${p.address ? `<p class="driver-address" lang="ja">${esc(p.address)}</p>` : ""}${p.phone ? `<p class="driver-address">TEL ${esc(p.phone)}</p>` : ""}<p class="micro">${esc(p.name)}</p><button type="button" class="soft-button" data-copy="${esc([p.ja, p.address].filter(Boolean).join(" "))}">複製日文名稱與地址</button>`;
+    ${p.address ? `<p class="driver-address" lang="ja">${esc(p.address)}</p>` : ""}${p.phone ? `<p class="driver-address">TEL ${esc(p.phone)}</p>` : ""}${p.name === p.ja ? "" : `<p class="micro">${esc(p.name)}</p>`}<button type="button" class="soft-button" data-copy="${esc([p.ja, p.address].filter(Boolean).join(" "))}">複製日文${p.address ? "名稱與地址" : "名稱"}</button>`;
   $("#driver-dialog").showModal();
 }
 
@@ -135,6 +137,16 @@ function setTask(id, done) {
   const box = $(`[data-task="${CSS.escape(id)}"]`);
   if (box?.offsetParent) box.focus({ preventScroll: true });
   toast(done ? "已標記完成" : "已取消完成狀態");
+}
+
+function updateTour(change) {
+  const day = state.data.days.find((d) => d.date === japanDate(now()));
+  const tour = day && tourInfo(day, now());
+  if (!tour) return;
+  state.tour = change(cleanTour(state.tour, day.date, tour.stops.length), tour.stops, day);
+  save(KEYS.tour, state.tour);
+  paintLive();
+  paintItinerary();
 }
 
 function bindEvents() {
@@ -153,6 +165,11 @@ function bindEvents() {
       history.replaceState(null, "", "#tickets" + (state.tab === "todo" ? "/todo" : ""));
       $(`[data-tab="${state.tab}"]`).focus({ preventScroll: true });
     }
+    else if ((el = hit("tour"))) {
+      const action = el.dataset.tour;
+      updateTour((s, stops) => tourStep(s, action, now(), stops));
+      $("#home-live .tour .primary-button")?.focus({ preventScroll: true });
+    }
     else if ((el = hit("food-filter"))) { const [key, value] = el.dataset.foodFilter.split(":"); state.filter[key] = value; applyFilter(); }
     else if ((el = hit("copy"))) copy(el.dataset.copy, "已複製");
     else if (hit("share")) shareProgress();
@@ -164,9 +181,12 @@ function bindEvents() {
     else if (hit("open-more")) sheet(true);
     else if (hit("close-more")) sheet(false);
     else if (hit("refresh")) location.reload();
+    else if (event.target.matches("dialog")) event.target.close(); // tap outside the sheet
   });
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-task]")) setTask(event.target.dataset.task, event.target.checked);
+    const clock = event.target.matches("[data-tour-time]") && event.target.value;
+    if (clock) updateTour((s, stops, day) => ({ ...s, back: japanInstant(day.date, clock) }));
   });
   document.addEventListener("submit", (event) => {
     if (!event.target.matches("[data-contact-form]")) return;
@@ -186,7 +206,9 @@ function bindEvents() {
   // The itinerary is repainted only when the next stop changes, so opened notes stay open.
   const nextKey = () => state.data.days.map((d) => nowNext(d, now()).next?.title).join("|");
   let lastKey = nextKey();
-  setInterval(() => { paintLive(); if (lastKey !== (lastKey = nextKey())) paintItinerary(); }, 60e3);
+  // Do not repaint while the guide's time is being typed.
+  const tick = () => { if (!document.activeElement?.matches("[data-tour-time]")) paintLive(); };
+  setInterval(() => { tick(); if (lastKey !== (lastKey = nextKey())) paintItinerary(); }, 15e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { paintLive(); refreshWeather(); } });
 }
 
@@ -233,7 +255,7 @@ async function init() {
   const today = state.data.days.find((d) => d.date === new Date(now().getTime() + 9 * 3600e3).toISOString().slice(0, 10));
   state.day = today?.day ?? 1;
 
-  paint("#page-home", () => view.home(state.data));
+  paint("#page-home", () => view.home(state.data, now()));
   paintItinerary();
   for (const name of ["transport", "food", "budget", "preparation"]) paint("#page-" + name, () => view[name](state.data));
   paintContacts();

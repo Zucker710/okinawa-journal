@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nowNext, tripPhase, esc, fmtDate, timeLeft, cleanChecks, cleanContacts, cleanForecast } from "../docs/lib.js";
+import { nowNext, tripPhase, esc, fmtDate, timeLeft, cleanChecks, cleanContacts, cleanForecast, tourInfo, cleanTour, tourStep } from "../docs/lib.js";
 
 const data = JSON.parse(readFileSync(new URL("../docs/data/trip.json", import.meta.url)));
 const at = (s) => new Date(s);
@@ -42,4 +42,25 @@ test("damaged saved values are dropped", () => {
   assert.deepEqual(cleanChecks({ a: true, b: "yes" }), { a: true });
   assert.deepEqual(cleanContacts([null, { label: "a", tel: "1" }, { label: 2 }]), [{ label: "a", tel: "1" }]);
   assert.equal(cleanForecast({ days: [] }), null);
+});
+
+test("tour day: stops advance by hand and can be undone", () => {
+  const now = at("2026-12-17T11:00:00+09:00");
+  const tour = tourInfo(data.days[2], now);
+  assert.equal(tour.active, true);
+  assert.equal(tour.stops.length, 5);
+  assert.equal(tourInfo(data.days[2], at("2026-12-17T08:00:00+09:00")).active, false);
+  let s = cleanTour({ date: "2026-12-16", stop: 3 }, "2026-12-17", 5);
+  assert.equal(s.stop, 0);
+  s = tourStep(s, "arrive", now, tour.stops);
+  assert.equal(s.back - now.getTime(), 150 * 60e3);
+  s = tourStep(s, "leave", now, tour.stops);
+  assert.deepEqual([s.stop, s.arrived], [1, false]);
+  assert.deepEqual([tourStep(s, "undo", now, tour.stops).stop], [0]);
+});
+
+test("opening times are not described as overdue", () => {
+  const open = "2026-12-17T11:00:00+09:00";
+  assert.equal(timeLeft(open, at(open), true), "現在可以下單");
+  assert.equal(timeLeft(open, at(open)), "已逾期");
 });

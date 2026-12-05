@@ -70,12 +70,42 @@ export function untilStart(day, item, now) {
 
 export const isDone = (task, checks) => checks[task.id] ?? task.done;
 
-export function timeLeft(iso, now) {
+/** `opens` marks a moment something becomes available (not a due date). */
+export function timeLeft(iso, now, opens = false) {
   const ms = new Date(iso) - now;
-  if (ms <= 0) return "已到期";
+  if (ms <= 0) return opens ? "現在可以下單" : "已逾期";
   const hours = Math.floor(ms / 3600e3);
-  return hours < 48 ? `剩 ${Math.max(1, hours)} 小時` : `剩 ${Math.floor(hours / 24)} 天`;
+  const span = hours < 48 ? `${Math.max(1, hours)} 小時` : `${Math.floor(hours / 24)} 天`;
+  return opens ? `${span}後開放` : `剩 ${span}`;
 }
+
+/* ---------- Tour day: stops have a length of stay but no clock time ---------- */
+export function tourInfo(day, now) {
+  const stops = day.items.filter((i) => i.stay);
+  if (!stops.length) return null;
+  const first = day.items.indexOf(stops[0]), last = day.items.indexOf(stops.at(-1));
+  const startItem = day.items.slice(0, first).filter((i) => i.start).pop();
+  const endItem = day.items.slice(last + 1).find((i) => i.start);
+  // The coach may run late, so the tour stays "on" for 90 minutes after the planned return.
+  const active = now >= at(day.date, startItem.start) && now < new Date(at(day.date, endItem.start).getTime() + 90 * 60e3);
+  return { stops, startItem, endItem, active };
+}
+
+export function cleanTour(v, date, count) {
+  const ok = v?.date === date && Number.isInteger(v.stop) && v.stop >= 0 && v.stop <= count;
+  return ok ? { date, stop: v.stop, arrived: v.arrived === true && v.stop < count, back: Number.isFinite(v.back) ? v.back : null }
+    : { date, stop: 0, arrived: false, back: null };
+}
+
+export function tourStep(state, action, now, stops) {
+  if (action === "arrive") return { ...state, arrived: true, back: now.getTime() + stops[state.stop].stay * 60e3 };
+  if (action === "leave") return { ...state, stop: Math.min(state.stop + 1, stops.length), arrived: false, back: null };
+  if (state.arrived) return { ...state, arrived: false, back: null };
+  return state.stop ? { ...state, stop: state.stop - 1, arrived: true, back: null } : state;
+}
+
+export const japanClock = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(11, 16);
+export const japanInstant = (date, clock) => at(date, clock).getTime();
 
 export const mapUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 export const routeUrl = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}`;

@@ -16,7 +16,7 @@ for (const width of [360, 390, 768, 1440]) {
   const overflow = async (name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}: overflow on ${name}`);
   const shot = async (name) => SHOTS && page.screenshot({ path: `${SHOTS}/${width}-${name}.png` });
 
-  await page.goto(BASE + "?now=2026-12-17T10:00:00%2B09:00");
+  await page.goto(BASE + "?now=2026-12-17T08:00:00%2B09:00");
   await page.waitForSelector("#page-home .today-card");
   assert.match(await page.locator(".today-card").innerText(), /DAY 03/);
   assert.equal(await page.locator("#page-home .day-preview [data-day]").count(), 4);
@@ -74,11 +74,11 @@ for (const width of [360, 390, 768, 1440]) {
   await context.close();
 }
 
-// P0-6: reduced motion turns off smooth scrolling and the ambient canvas.
+// P0-6: reduced motion turns off smooth scrolling.
 const calm = await browser.newPage({ reducedMotion: "reduce" });
 await calm.goto(BASE);
 await calm.waitForSelector("#page-home .today-card");
-assert.deepEqual(await calm.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.querySelector("#ocean-atmosphere")).display]), ["auto", "none"]);
+assert.equal(await calm.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
 await calm.close();
 
 // U2: Back returns to the previous view, focus follows, and the day is in the address.
@@ -128,14 +128,13 @@ for (const name of ["home", "itinerary", "transport", "food", "tickets", "ticket
 assert.deepEqual([...new Set(low)], [], "low contrast text");
 await nav.close();
 
-// U1 next stop, D2 minimum size, D6 no ambient layer on phones, D5 no empty fields.
+// U1 next stop, D2 minimum size, D5 no empty fields.
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await phone.route(/^https:/, (route) => route.abort());
 await phone.goto(BASE + "?now=2026-12-16T09:30:00%2B09:00");
 assert.match(await phone.locator(".today-card").innerText(), /下一站 · 09:50–11:20 · 還有 20 分鐘/);
 await phone.locator("[data-nav=itinerary]:visible").click();
 assert.match(await phone.locator(".timeline-item.next h3").innerText(), /牧志公設市場/);
-assert.equal(await phone.locator("#ocean-atmosphere").isVisible(), false);
 assert.ok(await phone.evaluate(() => [...document.querySelectorAll("#app-content *, .mobile-bottom *")].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).every((e) => parseFloat(getComputedStyle(e).fontSize) >= 12)), "text under 12px");
 assert.doesNotMatch(await phone.locator("#app-content").textContent(), /未記錄|未提供/);
 await phone.mouse.wheel(0, 900);
@@ -167,6 +166,33 @@ assert.ok(await more.locator("[data-task='pack:shoes']").isChecked());
 await more.goto(BASE + "#transport");
 assert.equal(await more.locator(".route-card").count(), 4);
 await more.close();
+
+// Tour day: advance stop by stop, with a countdown to the meeting time.
+const bus = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await bus.route(/^https:/, (route) => route.abort());
+await bus.goto(BASE + "?now=2026-12-17T11:00:00%2B09:00");
+const card = bus.locator(".today-card");
+assert.match(await card.innerText(), /前往第 1 站[\s\S]*沖繩美麗海水族館/);
+assert.match(await bus.locator("#home-live").innerText(), /現在可以下單/);
+await bus.click("[data-tour=arrive]");
+assert.match(await card.innerText(), /剩 150 分鐘[\s\S]*13:30 前回到車上/);
+await bus.fill("[data-tour-time]", "11:04");
+await bus.locator("[data-tour-time]").dispatchEvent("change");
+assert.match(await card.innerText(), /剩 4 分鐘/);
+await bus.reload();
+assert.match(await card.innerText(), /剩 4 分鐘/);
+await bus.click("[data-tour=leave]");
+assert.match(await card.innerText(), /前往第 2 站/);
+await bus.click("[data-tour=undo]");
+assert.match(await card.innerText(), /現在在第 1 站/);
+for (let n = 0; n < 5; n++) { if (await bus.locator("[data-tour=arrive]").count()) await bus.click("[data-tour=arrive]"); await bus.click("[data-tour=leave]"); }
+assert.match(await card.innerText(), /縣廳前解散/);
+// Dialogs close when the view changes.
+await bus.locator("[data-emergency-open]:visible").click();
+await bus.evaluate(() => { location.hash = "#food"; });
+await bus.waitForSelector("#page-food.active");
+assert.equal(await bus.locator("#emergency-dialog").isVisible(), false);
+await bus.close();
 
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();

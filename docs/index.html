@@ -18,7 +18,6 @@
 </head>
 <body>
   <a class="skip-link" href="#app-content">跳至主要內容</a>
-  <canvas id="ocean-atmosphere" aria-hidden="true"></canvas>
   <div class="app-shell">
     <aside class="sidebar" aria-label="主要導覽">
       <div class="brand">
@@ -30,13 +29,13 @@
       </div>
       <div class="side-label">THE JOURNAL</div>
       <nav class="primary-nav">
-        <button class="nav-link active" type="button" data-nav="home"><span class="nav-icon" data-icon="home"></span>HOME · 旅行總覽</button>
-        <button class="nav-link" type="button" data-nav="itinerary"><span class="nav-icon" data-icon="itinerary"></span>ITINERARY · 四日行程</button>
-        <button class="nav-link" type="button" data-nav="transport"><span class="nav-icon" data-icon="transport"></span>TRANSPORT · 交通資訊</button>
-        <button class="nav-link" type="button" data-nav="food"><span class="nav-icon" data-icon="food"></span>FOOD · 美食地圖</button>
-        <button class="nav-link" type="button" data-nav="tickets"><span class="nav-icon" data-icon="bookings"></span>TICKETS · 票券與待辦</button>
-        <button class="nav-link" type="button" data-nav="budget"><span class="nav-icon" data-icon="budget"></span>BUDGET · 旅費管理</button>
-        <button class="nav-link" type="button" data-nav="preparation"><span class="nav-icon" data-icon="preparation"></span>PREPARATION · 行前準備</button>
+        <button class="nav-link active" type="button" data-nav="home"><span class="nav-icon" data-icon="home"></span><span class="nav-text">旅行總覽<small>HOME</small></span></button>
+        <button class="nav-link" type="button" data-nav="itinerary"><span class="nav-icon" data-icon="itinerary"></span><span class="nav-text">四日行程<small>ITINERARY</small></span></button>
+        <button class="nav-link" type="button" data-nav="transport"><span class="nav-icon" data-icon="transport"></span><span class="nav-text">交通資訊<small>TRANSPORT</small></span></button>
+        <button class="nav-link" type="button" data-nav="food"><span class="nav-icon" data-icon="food"></span><span class="nav-text">美食地圖<small>FOOD</small></span></button>
+        <button class="nav-link" type="button" data-nav="tickets"><span class="nav-icon" data-icon="bookings"></span><span class="nav-text">票券與待辦<small>TICKETS</small></span></button>
+        <button class="nav-link" type="button" data-nav="budget"><span class="nav-icon" data-icon="budget"></span><span class="nav-text">旅費管理<small>BUDGET</small></span></button>
+        <button class="nav-link" type="button" data-nav="preparation"><span class="nav-icon" data-icon="preparation"></span><span class="nav-text">行前準備<small>PREPARATION</small></span></button>
       </nav>
       <div class="sidebar-foot">
         <span class="edition">FIELD NOTES / 2026</span>
@@ -108,10 +107,9 @@
     <div id="driver-body" aria-live="polite"></div><button type="button" class="primary-button" data-close-dialog>關閉</button>
   </dialog>
   <dialog class="sheet-dialog" id="emergency-dialog" aria-label="緊急聯絡">
-    <h2>緊急聯絡</h2><div id="emergency-body"></div><button type="button" class="primary-button" data-close-dialog>關閉</button>
+    <div class="dialog-head"><h2>緊急聯絡</h2><button type="button" class="soft-button" data-close-dialog>關閉</button></div><div id="emergency-body"></div>
   </dialog>
 
   <script src="./app.js" type="module"></script>
-  <script src="./ocean.js" defer></script>
 </body>
 </html>
