@@ -1,5 +1,6 @@
-// Ink-dot sea: one fixed canvas behind the journal. Every mark is a WebGL point.
-// Full scene inside the home cover and the shisa stage; elsewhere only a faint tide, so text stays readable.
+// Ink-dot sea. Every mark is a WebGL point.
+// One canvas moves into whichever block is on screen (home cover, shisa stage or a page heading),
+// so it scrolls with the page and costs nothing when none of them is visible.
 let W=0,H=0,DPR=1,gl,canvas;
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -109,33 +110,6 @@ function whaleShark(){
   fin([[.45,0,-.012],[.53,0,-.07],[.6,0,-.13]],[[.525,0,.004],[.545,0,-.05],[.6,0,-.13]],600,0);
   for(const p of out){p.j=R()*TAU;p.sz=.7+R()*.75}
   return out;
-}
-/* turns, bends and lights the body each frame; seen slightly from above and head-on */
-function drawShark(t,cx,cy,scale,fade){
-  const yaw=-.46+Math.sin(t*.21)*.16, pitch=.4+Math.sin(t*.17)*.05, roll=Math.sin(t*.27)*.05;
-  const cy_=Math.cos(yaw),sy_=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
-  const turn=(x,y,z)=>{
-    const y1=y*cr-z*sr,z1=y*sr+z*cr, x2=x*cy_-y1*sy_,y2=x*sy_+y1*cy_;
-    return[x2, z1*cp-y2*sp, y2*cp+z1*sp];                                 /* screen right, screen up, toward viewer */
-  };
-  const ph=t*1.55;
-  for(const p of shark){
-    const wave=Math.sin(ph-p.s*4.4), amp=.004+.062*p.s*p.s;
-    let y=p.y+wave*amp, z=p.z;
-    if(p.part){const reach=clamp((Math.abs(p.y)-.09)/.22,0,1);z+=Math.sin(ph*.62)*reach*.035}
-    const [X,Y,D]=turn(p.x,y,z), n=turn(p.nx,p.ny,p.nz);
-    const persp=1/(1-D*.55);
-    let facing=p.part||p.s>1?Math.abs(n[2]):n[2];
-    const rim=1-Math.min(1,Math.abs(facing)*2.6);                          /* dots crowd the outline */
-    const hidden=facing<-.06&&!p.part&&p.s<=1;
-    const light=clamp(n[0]*-.35+n[1]*.75+n[2]*.4,0,1);
-    let alpha=(.16+p.d*.84)*(1-light*.2*(1-p.d*.5));
-    if(rim>0)alpha=Math.min(1,alpha+rim*.35);
-    if(hidden)alpha*=rim>.55?.35:.05;
-    if(p.part&&turn(0,p.part,0)[2]<0)alpha*=.16;                          /* far flipper sits behind the body */
-    const [px,py]=push(cx+X*scale*persp+Math.sin(p.j+t)*.35, cy-Y*scale*persp);
-    dot(px,py,p.sz*persp*(.85+p.d*.8)*Math.min(1.25,scale/330),alpha*fade,p.d<.32?1:0);
-  }
 }
 /* turtle seen from above, head to the left; parts are separate so flippers can stroke */
 function turtle(){
@@ -249,20 +223,59 @@ function dot(x,y,size,alpha,tint=0,glyph=-1){
   if(n>=MAX||x<-30||y<-30||x>W+30||y>H+30)return;
   const o=n*6;buf[o]=x;buf[o+1]=y;buf[o+2]=size*DPR;buf[o+3]=alpha;buf[o+4]=glyph;buf[o+5]=tint;n++;
 }
-function setup(){
+/* the same turn, wave and lighting for every dot of the shark, done by the GPU */
+const SHARK_VS=`attribute vec3 pos;attribute vec3 nor;attribute vec4 info;attribute float sz;
+uniform vec2 res,center;uniform float scale,t,dpr;uniform vec3 finger;varying vec4 v;
+vec3 turn(vec3 q){
+  float yaw=-.46+sin(t*.21)*.16, pitch=.4+sin(t*.17)*.05, roll=sin(t*.27)*.05;
+  float y1=q.y*cos(roll)-q.z*sin(roll), z1=q.y*sin(roll)+q.z*cos(roll);
+  float x2=q.x*cos(yaw)-y1*sin(yaw), y2=q.x*sin(yaw)+y1*cos(yaw);
+  return vec3(x2, z1*cos(pitch)-y2*sin(pitch), y2*cos(pitch)+z1*sin(pitch));
+}
+void main(){
+  float s=info.x,d=info.y,part=info.z,j=info.w,ph=t*1.55;
+  vec3 q=pos; q.y+=sin(ph-s*4.4)*(.004+.062*s*s);
+  if(part!=0.) q.z+=sin(ph*.62)*clamp((abs(pos.y)-.09)/.22,0.,1.)*.035;
+  vec3 a=turn(q), n=turn(nor);
+  float persp=1./(1.-a.z*.55);
+  bool flat_=part!=0.||s>1.;
+  float facing=flat_?abs(n.z):n.z, rim=1.-min(1.,abs(facing)*2.6);
+  float light=clamp(dot(n,vec3(-.35,.75,.4)),0.,1.);
+  float alpha=(.16+d*.84)*(1.-light*.2*(1.-d*.5));
+  if(rim>0.) alpha=min(1.,alpha+rim*.35);
+  if(facing<-.06&&!flat_) alpha*=rim>.55?.35:.05;
+  if(part!=0.&&turn(vec3(0.,part,0.)).z<0.) alpha*=.16;
+  vec2 p=vec2(center.x+a.x*scale*persp+sin(j+t)*.35, center.y-a.y*scale*persp);
+  vec2 away=p-finger.xy; float dist=length(away);
+  if(finger.z>0.&&dist<90.&&dist>0.) p+=away/dist*(1.-dist/90.)*34.*finger.z;
+  float size=sz*persp*(.85+d*.8)*min(1.25,scale/330.)*dpr;
+  gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0,1); gl_PointSize=size;
+  v=vec4(size,alpha,-1.,d<.32?1.:0.);
+}`;
+function program(vs,attributes,uniforms){
   const prog=gl.createProgram();
-  for(const [type,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s)}
-  gl.linkProgram(prog);gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
-  const p=gl.getAttribLocation(prog,"p"),s=gl.getAttribLocation(prog,"s");
-  gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,24,0);
-  gl.enableVertexAttribArray(s);gl.vertexAttribPointer(s,4,gl.FLOAT,false,24,8);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());
+  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,FS]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)}
+  gl.linkProgram(prog);
+  return{prog,at:attributes.map(k=>gl.getAttribLocation(prog,k)),u:Object.fromEntries(uniforms.map(k=>[k,gl.getUniformLocation(prog,k)]))};
+}
+let ink,whale,words_texture;
+function use(p,buffer,sizes){
+  gl.useProgram(p.prog);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
+  const stride=sizes.reduce((a,b)=>a+b,0)*4;let offset=0;
+  sizes.forEach((size,i)=>{if(p.at[i]>=0){gl.enableVertexAttribArray(p.at[i]);gl.vertexAttribPointer(p.at[i],size,gl.FLOAT,false,stride,offset)}offset+=size*4});
+}
+function setup(shark){
+  ink=program(VS,["p","s"],["res"]);
+  ink.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ink.buffer);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
+  whale=program(SHARK_VS,["pos","nor","info","sz"],["res","center","scale","t","dpr","finger"]);
+  const data=new Float32Array(shark.length*11);
+  shark.forEach((p,i)=>data.set([p.x,p.y,p.z,p.nx,p.ny,p.nz,p.s,p.d,p.part,p.j,p.sz],i*11));
+  whale.count=shark.length;whale.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,whale.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  words_texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  return gl.getUniformLocation(prog,"res");
 }
-
 
 /* ---- shapes the dots can gather into ---- */
 const COVER=["沖繩四日","美ら海","蝦蝦飯","icon:plane"];
@@ -283,71 +296,75 @@ function targets(spec){
 }
 
 /* ---- scene ---- */
-let shark,turt,reef,tide,bubbles,fish,words,morph,resU;
+let turt,reef,tide,bubbles,fish,words,morph,PX=0,PY=0,swim=null;
 const finger={x:-999,y:-999,power:0};
 function build(){
-  shark=whaleShark();turt=turtle();reef=coral();
+  const shark=whaleShark();turt=turtle();reef=coral();
   for(const a of [turt,reef])for(const p of a){p.j=R()*TAU;p.s=.7+R()*.9}
   tide=Array.from({length:2200},()=>({u:R(),band:(R()*5)|0,off:(R()-.5)*(R()<.8?10:46),s:.8+R()*1.8,a:.15+R()*.55}));
   bubbles=Array.from({length:56},()=>({x:R(),y:R(),r:2+R()*R()*9,v:.012+R()*.03,j:R()*TAU}));
   fish=Array.from({length:30},(_,i)=>({g:i%2,dx:(R()-.5)*130,dy:(R()-.5)*50,s:.6+R()*.7,j:R()*TAU}));
   words=["古宇利","首里","那霸","萬座毛","泡泡茶"].map((text,i)=>({text,u:i/5+R()*.05}));
   morph=Array.from({length:SHISA},()=>({a:0,x:R()*W,y:R()*H,vx:0,vy:0,s:.8+R()*1.1,j:R()*TAU,k:.5+R()*.8,q:null}));
-  resU=setup();
+  setup(shark);
 }
 function push(x,y){
-  if(!finger.power)return[x,y];
+  PX=x;PY=y;
+  if(!finger.power)return;
   const dx=x-finger.x,dy=y-finger.y,d2=dx*dx+dy*dy;
-  if(d2>8100)return[x,y];
-  const d=Math.sqrt(d2)||1,f=(1-d/90)*34*finger.power;return[x+dx/d*f,y+dy/d*f];
+  if(d2>8100)return;
+  const d=Math.sqrt(d2)||1,f=(1-d/90)*34*finger.power;PX+=dx/d*f;PY+=dy/d*f;
 }
-/* the stage element if it is on screen, with the share of it that can be seen */
-function onScreen(selector){
-  const el=document.querySelector(selector);if(!el)return null;
-  const r=el.getBoundingClientRect();if(!r.height)return null;
-  const seen=(Math.min(r.bottom,H)-Math.max(r.top,0))/Math.min(r.height,H);
-  return seen>0?{el,r,seen}:null;
+function nudge(x,y,size,alpha,tint,glyph){push(x,y);dot(PX,PY,size,alpha,tint,glyph)}
+/* the block that should hold the canvas: the stage with most of itself on screen, or the page heading */
+function pickHost(page){
+  const list=page==="home"?document.querySelectorAll("#page-home [data-sea]"):document.querySelectorAll(`#page-${page} .page-heading`);
+  let best=null,most=0;
+  for(const el of list){
+    const r=el.getBoundingClientRect();if(!r.height)continue;
+    const seen=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/Math.min(r.height,innerHeight);
+    if(seen>most){most=seen;best=el}
+  }
+  return best&&{el:best,seen:most,kind:best.dataset.sea||"heading"};
 }
-function ambient(t,level,count){
-  const scroll=scrollY;
-  for(let i=0;i<tide.length;i+=level<.5?2:1){
+function ambient(t,level,count,step){
+  for(let i=0;i<tide.length;i+=step){
     const p=tide[i], depth=p.band/4, x=((p.u+t*(.006+.004*p.band))%1)*(W+40)-20;
-    let y=H*(.18+.17*p.band)-(scroll*(.04+.05*depth))%(H*.17);
-    y+=Math.sin(x*.012+t*.7+p.band*1.7)*(10+14*depth)+Math.sin(x*.031-t*1.1)*5+p.off;
-    const [px,py]=push(x,y);dot(px,py,p.s,p.a*(.35+.4*depth)*level,p.band%2);
+    const y=H*(.18+.17*p.band)+Math.sin(x*.012+t*.7+p.band*1.7)*(10+14*depth)+Math.sin(x*.031-t*1.1)*5+p.off;
+    nudge(x,y,p.s,p.a*(.35+.4*depth)*level,p.band%2);
   }
   for(let j=0;j<count;j++){
     const b=bubbles[j], y=H-((b.y+t*b.v)%1)*(H+40)+20, x=b.x*W+Math.sin(t+b.j)*10, m=Math.round(6+b.r*2.2);
-    for(let i=0;i<m;i++){const a=i/m*TAU, [px,py]=push(x+Math.cos(a)*b.r,y+Math.sin(a)*b.r);dot(px,py,1.6,(.14+.34*(.5+.5*Math.cos(a-.8)))*level,1)}
+    for(let i=0;i<m;i++){const a=i/m*TAU;nudge(x+Math.cos(a)*b.r,y+Math.sin(a)*b.r,1.6,(.14+.34*(.5+.5*Math.cos(a-.8)))*level,1)}
   }
 }
-function coverScene(t,r){
-  const unit=Math.min(r.width,720);
+function coverScene(t){
+  const r={left:0,top:0,width:W,height:H,bottom:H}, unit=Math.min(W,720);
   const rk=unit/760, left=r.left+(r.width-900*rk)/2;
   for(const p of reef){
     const lift=(300-p.y)/300, x=left+p.x*rk+Math.sin(t*.9+p.x*.02)*9*lift*lift, y=r.bottom-(300-p.y)*rk*.72;
-    const [px,py]=push(x,y);dot(px,py,p.s*1.6,.18+p.d*.4,p.x>380&&p.x<530?2:p.x%300<150?1:0);
+    nudge(x,y,p.s*1.6,.18+p.d*.4,p.x>380&&p.x<530?2:p.x%300<150?1:0);
   }
   const tk=unit/600*.28, span=r.width+700*tk, tx=r.left+((t*15+r.width*.1)%span)-600*tk, ty=r.top+r.height*.84+Math.sin(t*.4)*8;
   for(const p of turt){
     let x=p.x,y=p.y;
     if(p.pivot){const a=Math.sin(t*1.5+p.phase)*p.swing,dx=x-p.pivot[0],dy=y-p.pivot[1];x=p.pivot[0]+dx*Math.cos(a)-dy*Math.sin(a);y=p.pivot[1]+dx*Math.sin(a)+dy*Math.cos(a)}
-    const [px,py]=push(tx+(600-x)*tk,ty+(y-260)*tk);   /* mirrored: head leads to the right */
-    dot(px,py,p.s*(.7+p.d*.7),.15+p.d*.55,p.d<.5?1:0);
+    nudge(tx+(600-x)*tk,ty+(y-260)*tk,   /* mirrored: head leads to the right */
+      p.s*(.7+p.d*.7),.15+p.d*.55,p.d<.5?1:0);
   }
   const ws=Math.min(r.width*.9,430), run=r.width+ws*1.5, wx=r.left+r.width+ws*.75-((t*17+ws*.75+r.width*.46)%run);
-  drawShark(t,wx,r.top+r.height*.28+Math.sin(t*.23)*10,ws,1);
+  swim={x:wx,y:r.top+r.height*.28+Math.sin(t*.23)*10,scale:ws,t};
   for(const f of fish){
     const dir=f.g?1:-1, base=((t*(30+f.g*9)+f.g*260)%(r.width+360))-180, cx=r.left+(dir>0?base:r.width-base)+f.dx+Math.sin(t*1.3+f.j)*8;
     const cy=r.top+r.height*(f.g?.5:.72)+f.dy+Math.sin(t*2+f.j)*5;
     for(let i=0;i<18;i++){
       const u=i/17, wag=Math.sin(t*9+f.j-u*3)*u*u*3, half=u<.75?Math.sin(u/.75*Math.PI)*4:(u-.75)*18;
-      for(const k of [-1,1]){const [px,py]=push(cx-dir*(u-.4)*26*f.s,cy+(k*half*(.35+(i%3)*.32)+wag)*f.s);dot(px,py,1.7,.55,1)}
+      for(let k=-1;k<=1;k+=2)nudge(cx-dir*(u-.4)*26*f.s,cy+(k*half*(.35+(i%3)*.32)+wag)*f.s,1.7,.55,1);
     }
   }
   for(const w of words){
     const lane=r.width+200, x0=r.left+((w.u*lane-t*12)%lane+lane)%lane-100;
-    [...w.text].forEach((ch,i)=>{const x=x0+i*19;const [px,py]=push(x,r.top+14+Math.sin(x*.014+t*.8)*8);dot(px,py,17,.36,0,WORDS.indexOf(ch))});
+    for(let i=0;i<w.text.length;i++){const x=x0+i*19;nudge(x,r.top+14+Math.sin(x*.014+t*.8)*8,17,.36,0,WORDS.indexOf(w.text[i]))}
   }
 }
 let gatheredKey="";
@@ -383,61 +400,88 @@ function gather(t,calm,key,shape,box,stride,strength){
   }
 }
 
-/** Starts the sea behind the page. Returns null when WebGL is not available. */
+/** Starts the sea. Returns null when WebGL is not available. */
 export function createSea({paused=false}={}){
   canvas=document.createElement("canvas");canvas.id="sea";canvas.setAttribute("aria-hidden","true");
   gl=canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true});
   if(!gl)return null;
-  document.body.prepend(canvas);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  let running=!paused&&!reduced.matches, clock=6, last=0, frameId=0, page="home", shapeIndex=0, iconUntil=0, dead=false;
-  const resize=()=>{W=canvas.clientWidth;H=canvas.clientHeight;DPR=Math.min(devicePixelRatio||1,2);canvas.width=W*DPR;canvas.height=H*DPR};
-  function draw(){
-    n=0;
-    const t=clock, still=!running;
-    const cover=page==="home"?onScreen("#page-home [data-sea=cover]"):null;
-    const guard=page==="home"?onScreen("#page-home [data-sea=shisa]"):null;
-    const guarding=guard&&guard.seen>.35;
-    ambient(t,cover&&!guarding?.7:.32,cover?44:16);
-    if(cover&&!guarding)coverScene(t,cover.r);
+  let running=!paused&&!reduced.matches, clock=6, last=0, frameId=0, queued=false, dead=false;
+  let page="home", host=null, shapeIndex=0, iconUntil=0, cost=0;
+
+  function forget(){gatheredKey="";for(const m of morph){m.a=0;m.q=null;m.key="";m.vx=m.vy=0}}
+  function attach(next){
+    if(next.el!==host||canvas.parentNode!==next.el){
+      if(host)host.classList.remove("sea-host");
+      host=next.el;host.classList.add("sea-host");host.prepend(canvas);forget();
+    }
+    DPR=Math.min(devicePixelRatio||1,1.5);
+    W=canvas.clientWidth;H=canvas.clientHeight;
+    const w=Math.round(W*DPR),h=Math.round(H*DPR);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  }
+  function draw(found){
+    n=0;swim=null;
+    const t=clock, still=!running, origin=canvas.getBoundingClientRect();
+    const local=r=>({left:r.left-origin.left,top:r.top-origin.top,width:r.width,height:r.height});
+    const pointer={x:finger.x,y:finger.y};finger.x-=origin.left;finger.y-=origin.top;
     let key="",shape=null,box=null,stride=1,strength=1;
-    if(guarding){key="shisa";shape=targets("shisa");box=guard.el.querySelector(".sea-slot").getBoundingClientRect()}
-    else if(cover&&cover.seen>.35){const spec=COVER[shapeIndex%COVER.length];key=spec;shape=targets(spec);box=cover.el.querySelector(".sea-slot").getBoundingClientRect()}
-    else if(!still&&t<iconUntil&&PAGE_ICON[page]){
-      const head=document.querySelector(`#page-${page} .page-heading`), r=head?.getBoundingClientRect();
-      if(r&&r.bottom>0){key="page:"+page;shape=targets(PAGE_ICON[page]);box={left:r.right-96,top:r.top-4,width:96,height:84};stride=11;strength=.8}
+    if(found.kind==="cover"){
+      ambient(t,.7,28,2);coverScene(t);
+      key=COVER[shapeIndex%COVER.length];shape=targets(key);box=local(host.querySelector(".sea-slot").getBoundingClientRect());
+    }else if(found.kind==="shisa"){
+      ambient(t,.32,14,3);
+      if(found.seen>.35){key="shisa";shape=targets(key);box=local(host.querySelector(".sea-slot").getBoundingClientRect())}
+    }else{
+      ambient(t,.28,5,7);
+      if(!still&&t<iconUntil&&PAGE_ICON[page]){key="page:"+page;shape=targets(PAGE_ICON[page]);box={left:W-114,top:0,width:96,height:Math.min(84,H)};stride=11;strength=.8}
     }
     gather(t,still,key,shape,box,stride,strength);
     gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(resU,W,H);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf.subarray(0,n*6));gl.drawArrays(gl.POINTS,0,n);
-  }
-  /* full frame rate only while a stage is in view; the faint tide runs at about 30 fps to save battery */
-  function loop(now){
-    frameId=0;if(dead)return;
-    const busy=(page==="home"&&(onScreen("#page-home [data-sea=cover]")||onScreen("#page-home [data-sea=shisa]")))||clock<iconUntil||finger.power;
-    if(!last||busy||now-last>30){
-      const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
-      clock+=dt;finger.power=Math.max(0,finger.power-dt*1.4);draw();
+    gl.bindTexture(gl.TEXTURE_2D,words_texture);
+    if(swim){
+      use(whale,whale.buffer,[3,3,4,1]);
+      gl.uniform2f(whale.u.res,W,H);gl.uniform2f(whale.u.center,swim.x,swim.y);gl.uniform1f(whale.u.scale,swim.scale);
+      gl.uniform1f(whale.u.t,swim.t);gl.uniform1f(whale.u.dpr,DPR);gl.uniform3f(whale.u.finger,finger.x,finger.y,finger.power);
+      gl.drawArrays(gl.POINTS,0,whale.count);
     }
-    if(running&&!document.hidden)frameId=requestAnimationFrame(loop);
+    use(ink,ink.buffer,[2,4]);gl.uniform2f(ink.u.res,W,H);
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,buf.subarray(0,n*6));gl.drawArrays(gl.POINTS,0,n);
+    finger.x=pointer.x;finger.y=pointer.y;
+  }
+  function frame(){const found=pickHost(page);if(found){attach(found);draw(found)}return found}
+  /* a steady 30 fps on slower phones looks smoother than an uneven higher rate */
+  function loop(now){
+    frameId=0;if(dead||!running||document.hidden)return;
+    const gap=cost>7||host?.classList.contains("page-heading")?30:0;
+    if(!last||now-last>=gap){
+      const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
+      clock+=dt;finger.power=Math.max(0,finger.power-dt*1.4);
+      const started=performance.now();
+      if(!frame())return;                       /* nothing on screen: sleep until the next scroll */
+      cost+=(performance.now()-started-cost)*.1;
+    }
+    frameId=requestAnimationFrame(loop);
   }
   const wake=()=>{if(running&&!frameId&&!dead){last=0;frameId=requestAnimationFrame(loop)}};
-  let queued=false;
-  const redraw=()=>{if(running||queued||dead)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()})};
-  resize();build();draw();wake();
-  document.fonts.load('900 100px "Noto Serif TC"',COVER.join("")+WORDS).then(()=>{made.clear();for(const m of morph){m.key=""}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
-  addEventListener("resize",()=>{resize();redraw()});
-  addEventListener("scroll",redraw,{passive:true});
+  const redraw=()=>{if(running){wake();return}if(queued||dead)return;queued=true;requestAnimationFrame(()=>{queued=false;frame()})};
+
+  build();frame();wake();
+  setTimeout(()=>targets("shisa"),2500);       /* prepared early so scrolling to it does not hitch */
+  document.fonts.load('900 100px "Noto Serif TC"',COVER.join("")+WORDS).then(()=>{made.clear();forget();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
+  addEventListener("resize",redraw);
+  /* the canvas scrolls with the page, so a paused picture only needs redrawing when it changes block */
+  addEventListener("scroll",()=>{if(running)wake();else{const f=pickHost(page);if(f&&f.el!==host)redraw()}},{passive:true});
   const touch=e=>{const p=e.touches?e.touches[0]:e;finger.x=p.clientX;finger.y=p.clientY;finger.power=1};
   addEventListener("pointermove",touch,{passive:true});addEventListener("touchmove",touch,{passive:true});
-  addEventListener("pointerdown",e=>{if(!running)return;touch(e);for(let i=0;i<7;i++){const b=bubbles[(R()*16)|0];b.x=(e.clientX+(R()-.5)*46)/W;b.y=(((H+20-e.clientY-(R()-.5)*40)/(H+40)-clock*b.v)%1+1)%1}},{passive:true});
+  addEventListener("pointerdown",e=>{if(!running||!host)return;touch(e);const r=canvas.getBoundingClientRect();for(let i=0;i<5;i++){const b=bubbles[i];b.x=(e.clientX-r.left+(R()-.5)*46)/W;b.y=(((H+20-(e.clientY-r.top)-(R()-.5)*40)/(H+40)-clock*b.v)%1+1)%1}},{passive:true});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
   canvas.addEventListener("webglcontextlost",()=>{dead=true;canvas.remove();document.documentElement.classList.add("no-sea")});
   return{
     get running(){return running},
     page(name){if(name!==page){page=name;iconUntil=clock+2.8}redraw()},
     next(){shapeIndex++;redraw()},
-    toggle(){running=!running;wake();redraw();return running},
+    toggle(){running=!running;redraw();return running},
     redraw
   };
 }

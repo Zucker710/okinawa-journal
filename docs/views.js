@@ -43,7 +43,7 @@ export function home(data, now) {
   const guardian = stage("shisa", "墨點風獅爺", `<p class="sea-caption"><b>風獅爺</b>祝四個人一路平安</p><div class="sea-tools"><button type="button" class="soft-button" data-motion>暫停動畫</button></div>`);
   const spots = `<section class="card spot-link"><div><div class="card-title">吉伊卡哇踩點清單</div><p class="small">${data.spots.length} 個點，含時間、地圖與打勾。</p></div><button type="button" class="soft-button" data-spots>打開清單</button></section>`;
   const cover = `<section class="hero" aria-label="沖繩旅行封面"><div class="hero-copy">
-      <h2>把海風，<br>留進四日旅程。</h2><p class="hero-desc">虛線是第 3 天的巴士路線，數字是停靠順序。</p>
+      <h2>把海風，<br>留進四日旅程。</h2><p class="hero-desc">紅色虛線是第 3 天的巴士路線，圖章上的數字是停靠順序。</p>
       <button type="button" class="soft-button" data-day="3">看第 3 天行程</button></div>
       <div class="hero-visual">${islandMap()}</div></section>`;
   return heading("THE JOURNEY AT A GLANCE", "沖繩四日・海島旅行手冊", `${data.meta.travelers} 人同行｜${fmtDate(data.meta.start)}–${fmtDate(data.meta.end)}｜不自駕`) +
