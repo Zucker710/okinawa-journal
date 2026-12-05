@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Okinawa trip data",
   "type": "object",
-  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links"],
+  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links","callouts","packing"],
   "additionalProperties": false,
   "$defs": {
     "status": { "enum": ["booked","confirmed","planned","optional","pending","estimate"] },
@@ -23,15 +23,15 @@
     "places": { "type": "object", "additionalProperties": { "type": "object", "required": ["name","ja","query"], "additionalProperties": false,
       "properties": { "name": { "$ref": "#/$defs/text" }, "ja": { "$ref": "#/$defs/text" }, "address": { "$ref": "#/$defs/text" }, "phone": { "$ref": "#/$defs/text" }, "query": { "$ref": "#/$defs/text" }, "area": { "type": "boolean" } } } },
     "days": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["day","date","theme","badge","notes","items"],
-      "properties": { "date": { "$ref": "#/$defs/date" }, "items": { "type": "array", "minItems": 1, "items": {
+      "properties": { "date": { "$ref": "#/$defs/date" }, "anchors": { "type": "array", "items": { "type": "object", "required": ["time","title"] } }, "items": { "type": "array", "minItems": 1, "items": {
         "type": "object", "required": ["time","title","kind"], "additionalProperties": false,
         "properties": { "time": { "$ref": "#/$defs/text" }, "title": { "$ref": "#/$defs/text" }, "kind": { "enum": ["visit","transport","reservation"] },
           "place": { "type": "string" }, "start": { "$ref": "#/$defs/clock" }, "end": { "$ref": "#/$defs/clock" }, "tz": { "enum": ["+08:00","+09:00"] },
-          "status": { "$ref": "#/$defs/status" }, "note": { "type": "string" }, "detail": { "type": "string" }, "fee": { "type": "string" }, "important": { "type": "boolean" } } } } } } },
+          "status": { "$ref": "#/$defs/status" }, "note": { "type": "string" }, "detail": { "type": "string" }, "fee": { "type": "string" }, "important": { "type": "boolean" }, "transit": { "type": "string" } } } } } } },
     "tour": { "type": "object", "required": ["title","status","meeting","meeting_time","departure_time","return_time","return_place","cancellation"], "properties": { "status": { "$ref": "#/$defs/status" } } },
     "kouri": { "type": "object", "required": ["place","order_opens","steps","notes","info_url"], "properties": { "order_opens": { "$ref": "#/$defs/instant" }, "info_url": { "$ref": "#/$defs/url" } } },
     "bookings": { "type": "array", "items": { "type": "object", "required": ["id","title","date","place","status"], "additionalProperties": false,
-      "properties": { "id": { "type": "string" }, "title": { "$ref": "#/$defs/text" }, "date": { "$ref": "#/$defs/date" }, "time": { "type": "string" }, "place": { "type": "string" }, "status": { "$ref": "#/$defs/status" }, "seats": { "type": "integer" }, "paid": { "$ref": "#/$defs/money" }, "note": { "type": "string" }, "source": { "$ref": "#/$defs/url" } } } },
+      "properties": { "id": { "type": "string" }, "title": { "$ref": "#/$defs/text" }, "date": { "$ref": "#/$defs/date" }, "time": { "type": "string" }, "place": { "type": "string" }, "status": { "$ref": "#/$defs/status" }, "seats": { "type": "integer" }, "paid": { "$ref": "#/$defs/money" }, "note": { "type": "string" }, "source": { "$ref": "#/$defs/url" }, "cta": { "type": "object", "required": ["label","url"], "properties": { "url": { "$ref": "#/$defs/url" } } } } } },
     "deadlines": { "type": "array", "items": { "type": "object", "required": ["id","title","at"], "properties": { "at": { "$ref": "#/$defs/instant" }, "url": { "$ref": "#/$defs/url" } } } },
     "todo": { "type": "array", "items": { "type": "object", "required": ["id","priority","task","done"], "additionalProperties": false,
       "properties": { "id": { "type": "string" }, "priority": { "enum": ["high","medium","low"] }, "task": { "$ref": "#/$defs/text" }, "done": { "type": "boolean" }, "due": { "$ref": "#/$defs/instant" }, "due_label": { "type": "string" },
@@ -39,10 +39,13 @@
     "expenses": { "type": "array", "items": { "type": "object", "required": ["title","category","amount","currency","status"], "additionalProperties": false,
       "properties": { "title": { "$ref": "#/$defs/text" }, "category": { "type": "string" }, "amount": { "type": "number", "minimum": 0 }, "currency": { "enum": ["TWD","JPY","USD"] }, "status": { "enum": ["paid","unconfirmed","on_site"] }, "note": { "type": "string" } } } },
     "transport": { "type": "object", "required": ["principles","routes"] },
-    "food": { "type": "array", "items": { "type": "object", "required": ["name","area","bucket","address","hours"], "properties": { "bucket": { "enum": ["naha","kouri","american","airport","others"] }, "source": { "$ref": "#/$defs/url" } } } },
+    "food": { "type": "array", "items": { "type": "object", "required": ["name","area","bucket","address","hours","date","access"], "properties": { "date": { "$ref": "#/$defs/date" }, "access": { "enum": ["fits","detour"] }, "bucket": { "enum": ["naha","kouri","american","airport","others"] }, "source": { "$ref": "#/$defs/url" } } } },
     "prep": { "type": "object", "required": ["clothing","sections"] },
     "weather": { "type": "object", "required": ["latitude","longitude","normal"] },
     "emergency": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["label","tel"], "properties": { "tel": { "type": "string", "pattern": "^\\+?[0-9-]+$" }, "source": { "$ref": "#/$defs/url" } } } },
+    "callouts": { "type": "array", "items": { "type": "object", "required": ["id","severity","title","body","appears_on"], "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "severity": { "enum": ["info","warning","critical"] }, "title": { "$ref": "#/$defs/text" }, "body": { "$ref": "#/$defs/text" }, "task": { "type": "string" }, "url": { "$ref": "#/$defs/url" }, "appears_on": { "type": "array", "items": { "type": "string" } } } } },
+    "packing": { "type": "array", "items": { "type": "object", "required": ["id","text"], "properties": { "id": { "type": "string" }, "text": { "$ref": "#/$defs/text" } } } },
     "links": { "type": "array", "items": { "type": "object", "required": ["label","url"], "properties": { "url": { "$ref": "#/$defs/url" } } } }
   }
 }

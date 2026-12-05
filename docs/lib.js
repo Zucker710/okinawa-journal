@@ -1,11 +1,11 @@
 // Pure helpers: no DOM access, so they can be unit tested with `node --test`.
 export const STATUS = {
-  booked: ["已預約／已訂購", "done"],
-  confirmed: ["已確認", "done"],
-  planned: ["行程規劃", "estimate"],
-  optional: ["彈性安排", "estimate"],
-  pending: ["待確認", "pending"],
-  estimate: ["估算", "estimate"],
+  booked: ["已預約／已訂購", "done", "✓"],
+  confirmed: ["已確認", "done", "✓"],
+  planned: ["行程規劃", "estimate", "·"],
+  optional: ["彈性安排", "estimate", "·"],
+  pending: ["待確認", "pending", "!"],
+  estimate: ["估算", "estimate", "~"],
 };
 export const PAYMENT = { paid: "已付款", unconfirmed: "付款狀態未重新確認", on_site: "現場支付" };
 
@@ -79,3 +79,14 @@ export function timeLeft(iso, now) {
 
 export const mapUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 export const routeUrl = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}`;
+
+/** One Google Maps route through the day's places (the URL format allows about 9 waypoints). */
+export function dayRoute(stops) {
+  if (stops.length < 3) return null;
+  const via = stops.slice(1, -1).slice(0, 9).map(encodeURIComponent).join("%7C");
+  return `${routeUrl(stops[0], stops.at(-1))}&waypoints=${via}`;
+}
+
+export function foodMatches(shop, filter) {
+  return Object.entries(filter).every(([key, value]) => value === "all" || shop[key] === value);
+}

@@ -1,6 +1,6 @@
 // State, routing and events. Templates live in views.js, pure logic in lib.js.
 import * as view from "./views.js";
-import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext } from "./lib.js";
+import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, isDone } from "./lib.js";
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
@@ -18,7 +18,7 @@ const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 
 // Saved values may be damaged or from an older version; drop anything with the wrong shape.
 const state = {
-  data: null, day: 1, filter: "all", tab: "bookings",
+  data: null, day: 1, filter: { bucket: "all", date: "all", access: "all" }, tab: "bookings",
   checks: cleanChecks(load(KEYS.checks, {})),
   contacts: cleanContacts(load(KEYS.contacts, [])),
   forecast: cleanForecast(load(KEYS.weather, null)),
@@ -27,6 +27,7 @@ const state = {
 let toastTimer;
 function toast(text) {
   const el = $("#toast");
+  (document.querySelector("dialog[open]") || document.body).append(el);
   el.textContent = text;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -44,11 +45,30 @@ function paint(selector, template) {
 const paintLive = () => paint("#home-live", () => view.homeLive(state.data, state.checks, now()));
 const paintWeather = () => paint("[data-weather]", () => view.weather(state.data, state.forecast));
 const paintContacts = () => ["[data-emergency]", "#emergency-body"].forEach((target) => paint(target, () => view.emergency(state.data, state.contacts)));
-const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now()));
+const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now(), state.checks));
 const paintTickets = () => paint("#page-tickets", () => view.tickets(state.data, state.checks, state.tab));
 function applyFilter() {
-  $$(".food-card").forEach((c) => { c.hidden = state.filter !== "all" && c.dataset.bucket !== state.filter; });
-  $$("[data-food-filter]").forEach((b) => { b.classList.toggle("active", b.dataset.foodFilter === state.filter); b.setAttribute("aria-pressed", b.dataset.foodFilter === state.filter); });
+  let shown = 0;
+  $$(".food-card").forEach((c) => { c.hidden = !foodMatches(state.data.food[c.dataset.index], state.filter); if (!c.hidden) shown++; });
+  $$("[data-food-filter]").forEach((b) => {
+    const [key, value] = b.dataset.foodFilter.split(":");
+    const on = state.filter[key] === value;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  $("#food-count").textContent = shown ? `顯示 ${shown} 間` : "沒有符合的店家，請放寬篩選。";
+}
+const paintFoodCallouts = () => paint('[data-callouts="food"]', () => view.callouts(state.data, "food", state.checks));
+
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); toast(done); } catch { toast("無法複製，請長按選取文字"); }
+}
+
+async function shareProgress() {
+  const left = state.data.todo.filter((t) => !isDone(t, state.checks));
+  const text = `沖繩行前待辦：完成 ${state.data.todo.length - left.length}／${state.data.todo.length}\n` + left.map((t) => "・" + t.task).join("\n");
+  if (!navigator.share) return copy(text, "已複製進度摘要");
+  try { await navigator.share({ text }); } catch { /* the user closed the share sheet */ }
 }
 
 function sheet(open, restoreFocus = true) {
@@ -100,7 +120,7 @@ function go(page, day) {
 function driverCard(id) {
   const p = state.data.places[id];
   $("#driver-body").innerHTML = `<p class="driver-ask" lang="ja">こちらまでお願いします。</p><p class="driver-name" lang="ja">${esc(p.ja)}</p>
-    ${p.address ? `<p class="driver-address" lang="ja">${esc(p.address)}</p>` : ""}${p.phone ? `<p class="driver-address">TEL ${esc(p.phone)}</p>` : ""}<p class="micro">${esc(p.name)}</p>`;
+    ${p.address ? `<p class="driver-address" lang="ja">${esc(p.address)}</p>` : ""}${p.phone ? `<p class="driver-address">TEL ${esc(p.phone)}</p>` : ""}<p class="micro">${esc(p.name)}</p><button type="button" class="soft-button" data-copy="${esc([p.ja, p.address].filter(Boolean).join(" "))}">複製日文名稱與地址</button>`;
   $("#driver-dialog").showModal();
 }
 
@@ -109,6 +129,8 @@ function setTask(id, done) {
   save(KEYS.checks, state.checks);
   paintLive();
   paintTickets();
+  paintItinerary();
+  paintFoodCallouts();
   // Repainting reorders the list; keep the keyboard where the user was.
   const box = $(`[data-task="${CSS.escape(id)}"]`);
   if (box?.offsetParent) box.focus({ preventScroll: true });
@@ -131,7 +153,9 @@ function bindEvents() {
       history.replaceState(null, "", "#tickets" + (state.tab === "todo" ? "/todo" : ""));
       $(`[data-tab="${state.tab}"]`).focus({ preventScroll: true });
     }
-    else if ((el = hit("food-filter"))) { state.filter = el.dataset.foodFilter; applyFilter(); }
+    else if ((el = hit("food-filter"))) { const [key, value] = el.dataset.foodFilter.split(":"); state.filter[key] = value; applyFilter(); }
+    else if ((el = hit("copy"))) copy(el.dataset.copy, "已複製");
+    else if (hit("share")) shareProgress();
     else if ((el = hit("driver"))) driverCard(el.dataset.driver);
     else if ((el = hit("done"))) setTask(el.dataset.done, true);
     else if ((el = hit("remove-contact"))) { state.contacts.splice(Number(el.dataset.removeContact), 1); save(KEYS.contacts, state.contacts); paintContacts(); }
@@ -216,6 +240,7 @@ async function init() {
   paintTickets();
   paintLive();
   paintWeather();
+  paintFoodCallouts();
   applyFilter();
   bindEvents();
   sheet(false, false);

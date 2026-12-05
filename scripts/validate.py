@@ -28,6 +28,13 @@ raw = json.dumps(data, ensure_ascii=False)
 errors += [f"private field present: {k}" for k in ("booking_code", "booking_reference", "product_id", "passport") if f'"{k}"' in raw]
 errors += [f"private-looking file: {p.relative_to(ROOT)}" for p in ROOT.rglob("*") if p.suffix.lower() in {".pdf", ".xlsx", ".pptx"}]
 
+# Callouts must point at real tasks; changeable dates belong in the data, not in templates.
+if not errors:
+    task_ids = {t["id"] for t in data["todo"]}
+    errors += [f"callout {c['id']}: unknown task {c['task']}" for c in data["callouts"] if c.get("task") and c["task"] not in task_ids]
+views = (ROOT / "docs/views.js").read_text(encoding="utf-8")
+errors += [f"views.js: hard-coded date {m}" for m in re.findall(r"\b1[12]/\d{1,2}\b|\b12\.1\d\b|2026 年", views)]
+
 # Design tokens: raw hex colours belong in the first :root block only.
 css = (ROOT / "docs/app.css").read_text(encoding="utf-8")
 errors += [f"app.css: hex colour outside :root: {c}" for c in re.findall(r"#[0-9a-fA-F]{3,8}(?=[;,)\s}!])", css[css.index("}") + 1:])]

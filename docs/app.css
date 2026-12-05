@@ -482,3 +482,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 @media(max-width:560px){.sea-caption{display:none}}
 .mobile-bottom button{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.text-link{min-height:44px;border-bottom:0;padding-bottom:0;text-decoration:underline;text-underline-offset:4px}
+ol.timeline-list{list-style:none;margin:0;padding:0}
+.transit{border-left:2px dashed var(--ocean);padding-left:10px}
+.readiness{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.readiness .card-title{margin:0}
+.ring{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:conic-gradient(var(--ocean) calc(var(--p)*1%),var(--surface-2) 0);-webkit-mask:radial-gradient(circle,transparent 55%,black 57%);mask:radial-gradient(circle,transparent 55%,black 57%)}

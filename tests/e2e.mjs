@@ -57,7 +57,7 @@ for (const width of [360, 390, 768, 1440]) {
   await page.locator("[data-tab=todo]").click();
   assert.match(page.url(), /#tickets\/todo$/);
   await overflow("todo"); await shot("todo");
-  assert.equal(await page.locator("#page-tickets input[data-task]").count(), 11);
+  assert.equal(await page.locator("#page-tickets input[data-task]:not([data-task^='pack:'])").count(), 11);
   await page.locator("input[data-task=buchi]").check();
   await page.reload();
   assert.ok(await page.locator("input[data-task=buchi]").isChecked(), "checklist must persist");
@@ -67,7 +67,7 @@ for (const width of [360, 390, 768, 1440]) {
   assert.equal(await page.locator("#home-live [data-done=buchi]").count(), 0);
 
   await page.goto(BASE + "#food");
-  await page.locator("[data-food-filter=american]").click();
+  await page.locator("[data-food-filter='bucket:american']").click();
   assert.equal(await page.locator(".food-card:visible").count(), 4);
 
   assert.deepEqual(errors, [], `${width}: page errors`);
@@ -142,6 +142,31 @@ await phone.mouse.wheel(0, 900);
 await phone.waitForTimeout(600);
 assert.ok((await phone.locator(".day-switcher").boundingBox()).y < 80, "day switcher stays in view");
 await phone.close();
+
+// U7-U9, C1-C3: readiness, shared callout, anchors, day route, packing, combined food filters.
+const more = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await more.route(/^https:/, (route) => route.abort());
+await more.goto(BASE + "?now=2026-12-05T12:00:00%2B09:00");
+assert.match(await more.locator(".today-card").innerText(), /高優先事項 3／5 完成/);
+await more.goto(BASE + "#itinerary/3");
+await more.waitForSelector(".timeline-item");
+assert.equal(await more.locator("#page-itinerary [data-callout=kouri]").count(), 1);
+assert.match(await more.locator("#page-itinerary").innerText(), /第 1 站[\s\S]*第 5 站/);
+assert.ok(await more.locator("#page-itinerary a[href*='waypoints=']").count());
+await more.locator("#page-itinerary [data-done=kouriOrder]").click();
+await more.goto(BASE + "#food");
+assert.match(await more.locator("#page-food [data-callout=kouri]").innerText(), /已完成/);
+await more.locator("#page-food details.accordion summary").first().click();
+await more.locator("[data-food-filter='date:2026-12-17']").click();
+await more.locator("[data-food-filter='access:detour']").click();
+assert.match(await more.locator("#food-count").innerText(), /顯示 3 間/);
+await more.goto(BASE + "#tickets/todo");
+await more.locator("[data-task='pack:shoes']").check();
+await more.reload();
+assert.ok(await more.locator("[data-task='pack:shoes']").isChecked());
+await more.goto(BASE + "#transport");
+assert.equal(await more.locator(".route-card").count(), 4);
+await more.close();
 
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
