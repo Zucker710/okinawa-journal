@@ -4,6 +4,7 @@ import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, i
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
+// Trying the tour buttons in preview mode must not touch the real trip-day progress.
 const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather", tour: "oj2-tour" };
 
 const $ = (s) => document.querySelector(s);
@@ -12,6 +13,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 // ?now=2026-12-17T10:00:00+09:00 previews the Today card for any moment.
 const preview = new URLSearchParams(location.search).get("now");
 const now = () => (preview && !Number.isNaN(Date.parse(preview)) ? new Date(preview) : new Date());
+if (preview) KEYS.tour += "-preview";
 
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast("此瀏覽器無法儲存資料"); } };
