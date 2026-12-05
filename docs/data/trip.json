@@ -214,7 +214,8 @@
      "status": "optional",
      "note": "視營業時間與體力彈性安排。"
     }
-   ]
+   ],
+   "icon": "arrival"
   },
   {
    "day": 2,
@@ -317,7 +318,8 @@
      "note": "餐券面額 JPY 6,000。",
      "important": true
     }
-   ]
+   ],
+   "icon": "castle"
   },
   {
    "day": 3,
@@ -422,7 +424,8 @@
      "time": "11:30／13:00",
      "title": "海豚表演（參考時間，現場再確認）"
     }
-   ]
+   ],
+   "icon": "coach"
   },
   {
    "day": 4,
@@ -473,7 +476,8 @@
      "note": "台灣時間。",
      "tz": "+08:00"
     }
-   ]
+   ],
+   "icon": "homeward"
   }
  ],
  "tour": {
@@ -799,7 +803,8 @@
    "area": "那霸・牧志市場",
    "bucket": "naha",
    "date": "2026-12-16",
-   "access": "fits"
+   "access": "fits",
+   "icon": "musubi"
   },
   {
    "name": "とんかつ 小やじ",
@@ -812,7 +817,8 @@
    "area": "那霸・牧志市場",
    "bucket": "naha",
    "date": "2026-12-16",
-   "access": "detour"
+   "access": "detour",
+   "icon": "katsu"
   },
   {
    "name": "KOURI SHRIMP（古宇利島蝦蝦飯）",
@@ -827,7 +833,8 @@
    "badge": "Day 3 必吃",
    "phone": "+81-980-56-1242",
    "date": "2026-12-17",
-   "access": "fits"
+   "access": "fits",
+   "icon": "shrimp"
   },
   {
    "name": "Taco Rice Cafe Kijimuna タコライスcafe きじむなぁ デポアイランド店",
@@ -840,7 +847,8 @@
    "area": "北谷・美國村／Depot Island",
    "bucket": "american",
    "date": "2026-12-17",
-   "access": "fits"
+   "access": "fits",
+   "icon": "tacorice"
   },
   {
    "name": "Blue Seal Depot Island ブルーシール デポアイランド",
@@ -853,7 +861,8 @@
    "area": "北谷・美國村／Depot Island",
    "bucket": "american",
    "date": "2026-12-17",
-   "access": "fits"
+   "access": "fits",
+   "icon": "icecream"
   },
   {
    "name": "ポーたま 北谷アメリカンビレッジ店",
@@ -866,7 +875,8 @@
    "area": "北谷・美國村／Depot Island",
    "bucket": "american",
    "date": "2026-12-17",
-   "access": "fits"
+   "access": "fits",
+   "icon": "musubi"
   },
   {
    "name": "BENSON'S",
@@ -879,7 +889,8 @@
    "area": "北谷・美國村／Depot Island",
    "bucket": "american",
    "date": "2026-12-17",
-   "access": "fits"
+   "access": "fits",
+   "icon": "hotdog"
   },
   {
    "name": "ポーたま 沖縄本部町店",
@@ -892,7 +903,8 @@
    "area": "本部町・恩納村・北谷宮城",
    "bucket": "others",
    "date": "2026-12-17",
-   "access": "detour"
+   "access": "detour",
+   "icon": "musubi"
   },
   {
    "name": "Blue Entrance Kitchen 沖縄総本店",
@@ -905,7 +917,8 @@
    "area": "本部町・恩納村・北谷宮城",
    "bucket": "others",
    "date": "2026-12-17",
-   "access": "detour"
+   "access": "detour",
+   "icon": "taco"
   },
   {
    "name": "浜屋そば",
@@ -918,7 +931,8 @@
    "area": "本部町・恩納村・北谷宮城",
    "bucket": "others",
    "date": "2026-12-17",
-   "access": "detour"
+   "access": "detour",
+   "icon": "soba"
   },
   {
    "name": "ポーたま 那覇空港国際線フードコート店",
@@ -931,7 +945,8 @@
    "area": "那霸機場・返台採買",
    "bucket": "airport",
    "date": "2026-12-18",
-   "access": "fits"
+   "access": "fits",
+   "icon": "musubi"
   },
   {
    "name": "沖縄ミレメーレ 那覇空港店",
@@ -945,7 +960,8 @@
    "bucket": "airport",
    "badge": "回程優先採買",
    "date": "2026-12-18",
-   "access": "fits"
+   "access": "fits",
+   "icon": "pie"
   },
   {
    "name": "塩屋（まーすやー）那覇空港店",
@@ -958,7 +974,8 @@
    "area": "那霸機場・返台採買",
    "bucket": "airport",
    "date": "2026-12-18",
-   "access": "fits"
+   "access": "fits",
+   "icon": "salt"
   }
  ],
  "prep": {

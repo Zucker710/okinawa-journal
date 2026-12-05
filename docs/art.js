@@ -23,7 +23,7 @@ const flower = (x, y, k) => at(x, y, `<g transform="scale(${k})">${[0, 72, 144, 
 const waves = (x, y) => at(x, y, `<path d="M0 0q7-6 14 0t14 0 14 0M10 11q7-6 14 0t14 0"/>`);
 const dot = (x, y) => `<circle class="stop-dot" cx="${x}" cy="${y}" r="5"/>`;
 
-export const islandMap = () => `<svg class="island-map" viewBox="-62 -18 442 460" role="img" aria-label="手繪沖繩本島示意圖：從那霸出發，第 3 天依序停靠 1 美麗海水族館、2 古宇利島、3 恩納、4 萬座毛、5 美國村後回那霸">
+export const islandMap = () => `<svg class="island-map art" viewBox="-62 -18 442 460" role="img" aria-label="手繪沖繩本島示意圖：從那霸出發，第 3 天依序停靠 1 美麗海水族館、2 古宇利島、3 恩納、4 萬座毛、5 美國村後回那霸">
 <defs><clipPath id="stamp-clip"><circle r="30"/></clipPath></defs>
 <path class="halo wide" d="${ISLAND}"/><path class="halo" d="${ISLAND}"/>
 <g class="map-waves">${waves(-52, 108)}${waves(96, 2)}${waves(322, 150)}${waves(252, 212)}${waves(-48, 352)}${waves(170, 405)}</g>
@@ -38,7 +38,23 @@ ${at(118, 244, `<g transform="rotate(-52)"><rect class="f-sun s-ink" x="-15" y="
 <path class="map-flight" d="M-50 432C-18 424 8 392 44 346"/>
 ${at(-8, 407, `<path class="f-card s-ink" transform="rotate(-48) scale(1.15)" d="M17 0c0 2-2 3-5 3H4L-5 15h-5L-5 3h-8l-4 5h-3l2-8-2-8h3l4 5h8l-5-12h5L4-3h8c3 0 5 1 5 3Z"/>`)}
 ${stamp(40, 50, "aquarium", "美麗海水族館", 1)}${stamp(262, 30, "bridge", "古宇利島", 2)}${stamp(236, 196, "tart", "恩納", 3)}${stamp(2, 160, "cliff", "萬座毛", 4)}${stamp(-14, 262, "wheel", "美國村", 5)}${stamp(150, 346, "gate", "那霸・首里")}
-<g class="map-shark" transform="translate(186 262) scale(.98)"><path class="shark-body" d="M5 42C12 24 38 16 70 19c10 1 18 3 25 5l17-18c2 10 1 18 0 24 14 4 26 8 36 10l20-26c-1 15-5 24-10 30 5 6 10 18 12 28l-22-22c-18 6-42 15-76 15l-20 24c-1-9 0-17 2-25C28 62 9 55 5 42Z"/><path d="M6 44c9 3 20 3 30-1M44 35c-3 6-3 12 0 18M50 34c-3 6-3 13 0 20"/><circle class="shark-eye" cx="22" cy="35" r="2.2"/><g class="shark-spots"><circle cx="46" cy="33" r="2.3"/><circle cx="58" cy="29" r="1.8"/><circle cx="70" cy="28" r="2.4"/><circle cx="84" cy="30" r="1.9"/><circle cx="98" cy="33" r="2.2"/><circle cx="112" cy="38" r="1.7"/><circle cx="52" cy="41" r="1.6"/><circle cx="66" cy="39" r="2"/><circle cx="80" cy="40" r="1.6"/><circle cx="93" cy="43" r="2.3"/><circle cx="107" cy="46" r="1.7"/><circle cx="121" cy="43" r="1.9"/><circle cx="134" cy="45" r="1.4"/><circle cx="40" cy="40" r="1.5"/><circle cx="63" cy="50" r="1.5"/><circle cx="85" cy="52" r="1.8"/><circle cx="101" cy="55" r="1.4"/><circle cx="118" cy="52" r="1.4"/></g></g><text class="map-note" x="262" y="356" text-anchor="middle">鯨鯊</text>
+<g class="map-shark" transform="translate(184 262)">
+<path class="f-whale-dark s-ink" d="M44 56C42 66 36 74 26 78C40 79 52 72 62 61Z"/>
+<path class="f-whale s-ink" d="M80 29C85 17 94 9 108 6C103 16 103 27 107 36Z"/><path class="f-whale s-ink" d="M119 37q4-8 12-9-3 6-1 12Z"/>
+<path class="f-whale" d="M4 43C4 29 22 21 46 22C80 23 108 33 135 41C145 34 150 18 168 8C167 24 162 36 154 44C160 52 163 62 162 74C152 66 146 54 136 49C112 58 86 67 54 67C24 67 4 58 4 43Z"/>
+<path class="f-card" d="M5 47C20 52 36 53 54 52C86 51 112 47 137 45L136 49C112 58 86 67 54 67C27 67 9 59 5 47Z"/>
+<path class="whale-stripe" d="M58 24q-5 13 0 27M70 25q-5 13 0 26M82 28q-5 11 0 23M94 32q-4 9 0 18M106 36q-3 7 0 13M118 39q-2 5 0 8"/>
+<g class="f-card"><circle cx="34" cy="28" r="1.9"/><circle cx="44" cy="29" r="1.8"/><circle cx="54" cy="30" r="1.8"/><circle cx="64" cy="30" r="1.7"/><circle cx="74" cy="31" r="1.6"/><circle cx="56" cy="36" r="1.9"/><circle cx="66" cy="37" r="1.9"/><circle cx="77" cy="37" r="1.8"/><circle cx="88" cy="38" r="1.7"/><circle cx="98" cy="39" r="1.6"/><circle cx="108" cy="40" r="1.6"/><circle cx="119" cy="40" r="1.5"/><circle cx="58" cy="42" r="1.6"/><circle cx="68" cy="42" r="1.6"/><circle cx="79" cy="42" r="1.5"/><circle cx="90" cy="42" r="1.5"/><circle cx="100" cy="42" r="1.4"/><circle cx="110" cy="42" r="1.3"/><circle cx="121" cy="43" r="1.3"/><circle cx="88" cy="48" r="1.1"/><circle cx="99" cy="48" r="1.0"/><circle cx="110" cy="48" r="1.0"/><circle cx="14" cy="32" r="1.1"/><circle cx="21" cy="29" r="1.1"/><circle cx="28" cy="33" r="1.1"/><circle cx="16" cy="37" r="1.1"/><circle cx="34" cy="38" r="1.1"/><circle cx="40" cy="31" r="1.1"/><circle cx="27" cy="26" r="1.1"/></g>
+<path class="s-ink" d="M4 43C4 29 22 21 46 22C80 23 108 33 135 41C145 34 150 18 168 8C167 24 162 36 154 44C160 52 163 62 162 74C152 66 146 54 136 49C112 58 86 67 54 67C24 67 4 58 4 43Z"/>
+<path class="s-card" d="M34 41q-4 7 0 13M39 42q-4 7 0 13M44 43q-4 6 0 11"/>
+<path class="s-ink" d="M5 46q11 7 25 3"/>
+<circle class="f-card" cx="19" cy="42" r="5"/><circle class="f-ink" cx="19.5" cy="42.5" r="3.4"/><circle class="f-card" cx="18.4" cy="41.2" r="1.2"/>
+<ellipse class="f-hibiscus" cx="27" cy="52" rx="4.5" ry="2.4" opacity=".75"/>
+<path class="f-whale s-ink" d="M52 55C55 70 66 82 86 87C82 75 80 65 73 55Z"/><path class="s-card" d="M59 62q6 11 17 18"/>
+<g class="s-ocean"><circle cx="-6" cy="30" r="3.5"/><circle cx="-1" cy="17" r="2.3"/><circle cx="-12" cy="18" r="1.4"/></g>
+<g class="f-sun s-ink"><path d="M128 71q7-7 14 0l6-4v9l-6-4q-7 7-14-1Z"/><path d="M110 82q5-5 10 0l5-3v7l-5-3q-5 5-10-1Z"/></g>
+</g>
+<text class="map-note" x="262" y="356" text-anchor="middle">鯨鯊</text>
 ${at(338, 398, `<circle class="s-ink" r="21" opacity=".4"/><path class="f-coral s-ink" d="M0-27 6-5H-6Z"/><path class="f-card s-ink" d="M0 27-6 5H6ZM-27 0-5-6v12ZM27 0 5 6V-6Z"/><circle class="f-ink" r="3"/><text class="map-note" y="-31" text-anchor="middle">N</text>`)}
 ${flower(338, 258, .9)}${flower(356, 286, .55)}${flower(-36, 6, .75)}
 </svg>`;

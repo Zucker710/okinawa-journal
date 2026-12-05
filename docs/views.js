@@ -1,6 +1,7 @@
 // Page templates. Every dynamic value goes through esc().
 import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, untilStart, japanDate, isDone, timeLeft, mapUrl, routeUrl, dayRoute, tourInfo, cleanTour, japanClock } from "./lib.js";
 import { islandMap } from "./art.js";
+import { dayIcon, foodIcon } from "./icons.js";
 
 const pill = (text, kind = "") => `<span class="pill ${kind}">${esc(text)}</span>`;
 const statusPill = (s) => (s ? pill(`${STATUS[s][2]} ${STATUS[s][0]}`, STATUS[s][1]) : "");
@@ -151,7 +152,7 @@ export function itinerary(data, number, now, checks, saved) {
   const whole = dayRoute(stops);
   return heading("FOUR DAYS IN OKINAWA", "四日行程", "切換日期查看活動、移動與重要提醒。") +
     `<div class="day-switcher">${data.days.map((d) => `<button type="button" class="day-switch ${d === day ? "active" : ""}" aria-pressed="${d === day}" data-day="${d.day}">DAY 0${d.day}<small>${fmtDate(d.date)}</small></button>`).join("")}</div>
-    <div class="timeline-shell"><div class="timeline-heading"><div><div class="eyebrow">DAY 0${day.day} · ${fmtDate(day.date)}</div><h2>${esc(day.theme)}</h2></div>${pill(day.badge, "ocean")}</div>
+    <div class="timeline-shell"><div class="timeline-heading"><div><div class="eyebrow">DAY 0${day.day} · ${fmtDate(day.date)}</div><h2>${esc(day.theme)}</h2>${pill(day.badge, "ocean")}</div>${dayIcon(day.icon, `第 ${day.day} 天插圖`)}</div>
     <p class="micro">✓ 已確認／已訂 · ! 待確認 · ~ 估算</p>${whole ? `<p>${ext(whole, "在地圖看當天全部地點")}</p>` : ""}${anchors(day)}
     <ol class="timeline-list">${timeline}</ol>
     <div class="day-notes">${day.notes.map((n) => callout("info", n)).join("")}</div></div>`;
@@ -181,7 +182,7 @@ export function food(data) {
     group("access", "依行程適配篩選", [["all", "不限"], ["fits", "順路"], ["detour", "需另外安排"]]) + `</div></details>` +
     `<p class="small" id="food-count" aria-live="polite"></p>
     <div class="food-grid">${data.food.map((s, n) => `<article class="food-card ${s.bucket === "kouri" ? "featured" : ""}" data-index="${n}">
-      <div class="food-card-header"><div><div class="food-type">${esc(s.category)}</div><h3${ja(s.name)}>${esc(s.name)}</h3><div class="food-area">${esc(s.area)}</div></div>${pill(s.badge || s.fit, s.badge ? "accent" : "")}</div>
+      <div class="food-card-header"><div><div class="food-type">${esc(s.category)}</div><h3${ja(s.name)}>${esc(s.name)}</h3><div class="food-area">${esc(s.area)}</div>${pill(s.badge || s.fit, s.badge ? "accent" : "")}</div>${foodIcon(s.icon, esc(s.category) + "插圖")}</div>
       <p class="small"><b>營業：</b>${esc(s.hours)}</p>
       <details><summary>店址與備註</summary><div class="food-detail-body"><p><b>地址：</b>${esc(s.address)}</p>${s.phone ? `<p><b>電話：</b><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>` : ""}<p>${esc(s.notes)}</p></div></details>
       <div class="food-actions">${ext(mapUrl(s.address), "Google Maps")}${s.source ? ext(s.source, "參考來源") : ""}</div></article>`).join("")}</div>`;
