@@ -5,7 +5,7 @@
   "end": "2026-12-18",
   "travelers": 4,
   "timezone": "Asia/Tokyo",
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
  },
  "flights": {
   "airline": "Tigerair Taiwan",
@@ -223,7 +223,8 @@
    "badge": "含已預約首里城與晚餐",
    "notes": [
     "首里至 PARCO CITY 可比較 391 路線巴士與 Uber。",
-    "Uber 曾查到約 JPY 2,300–2,999／車，僅供參考，以搭乘當下 App 為準。"
+    "Uber 曾查到約 JPY 2,300–2,999／車，僅供參考，以搭乘當下 App 為準。",
+    "吉伊卡哇：牧志市場旁的平和通有 0% NAHA 快閃店（10:00 開店），可順路。詳見「吉伊卡哇踩點」。"
    ],
    "items": [
     {
@@ -265,8 +266,7 @@
      "place": "bukubuku",
      "start": "12:30",
      "end": "13:15",
-     "status": "pending",
-     "note": "營業時間待確認。"
+     "note": "官網：11:00–18:00（最後點餐 17:00），週二公休，不接受預約。"
     },
     {
      "time": "13:50–14:15",
@@ -429,7 +429,9 @@
    "date": "2026-12-18",
    "theme": "那霸返台",
    "badge": "返程日",
-   "notes": [],
+   "notes": [
+    "吉伊卡哇：那霸機場國際線 2 樓有シーサーのおみやげやさん，先報到託運再逛。"
+   ],
    "items": [
     {
      "time": "07:45–08:00",
@@ -627,7 +629,7 @@
   {
    "id": "breakfast",
    "priority": "medium",
-   "task": "確認 12/16 早餐地點及ぶくぶく茶屋營業時間",
+   "task": "確認 12/16 早餐地點",
    "done": false,
    "due": "2026-12-14T23:59:00+09:00"
   },
@@ -1078,6 +1080,10 @@
   {
    "label": "Open-Meteo 天氣預報",
    "url": "https://open-meteo.com/"
+  },
+  {
+   "label": "泡泡茶店官網",
+   "url": "https://bukubuku.jp/"
   }
  ],
  "callouts": [
@@ -1123,6 +1129,101 @@
   {
    "id": "shuri-qr",
    "text": "首里城正殿內部參觀電子票：四張獨立 QR code，請各自保存在手機或下載票券，入場時依指示出示。"
+  }
+ ],
+ "spots": [
+  {
+   "id": "naha0",
+   "title": "0% NAHA 吉伊卡哇快閃店",
+   "ja": "ちいかわPOP UP STORE 0%NAHA",
+   "date": "2026-12-16",
+   "when": "建議逛牧志市場時順路",
+   "where": "那霸平和通「プチミーⅡ」2 樓",
+   "hours": "10:00–20:00（遊客紀錄）；展期到 2027/2/14",
+   "note": "12/15 晚上抵達趕不上；12/16 在牧志公設市場附近，10:00 開店後順路最合適。入口不臨大馬路，找「プチミーⅡ」。",
+   "query": "0% NAHA プチミーII 平和通り 那覇",
+   "sources": [
+    {
+     "label": "官方展期頁",
+     "url": "https://chiikawa-info.jp/p26/pus_naha/"
+    },
+    {
+     "label": "遊客紀錄",
+     "url": "https://ameblo.jp/misa0091/entry-12981147253.html"
+    }
+   ]
+  },
+  {
+   "id": "parcoshop",
+   "title": "シーサーのおみやげやさん PARCO CITY 店",
+   "ja": "シーサーのおみやげやさん（サンエー浦添西海岸PARCO CITY 3F）",
+   "date": "2026-12-16",
+   "when": "17:30–19:00",
+   "where": "SAN-A PARCO CITY 3 樓",
+   "hours": "出發前再確認",
+   "note": "沖繩常設店，用餐前先逛。",
+   "query": "サンエー浦添西海岸 PARCO CITY",
+   "sources": [
+    {
+     "label": "沖繩店舖整理",
+     "url": "https://okinawa-happy.com/chiikawa-limited-okinawa/"
+    }
+   ]
+  },
+  {
+   "id": "restaurant",
+   "title": "吉伊卡哇餐廳 PARCO CITY 店",
+   "ja": "ちいかわレストラン 沖縄PARCO CITY店",
+   "date": "2026-12-16",
+   "when": "19:00 已訂位",
+   "where": "SAN-A PARCO CITY",
+   "hours": "已訂 4 人 BOX 沙發座",
+   "note": "想吃さたぱんびん可看這裡：沖繩限定的「シーサーのさんぴん茶トロピカルドリンク」附迷你さたぱんびん（開幕公告價內用 ¥1,650）。菜單可能更換，現場確認。",
+   "query": "ちいかわレストラン 沖縄PARCO CITY店",
+   "sources": [
+    {
+     "label": "開幕報導",
+     "url": "https://news.mynavi.jp/article/20260113-3957274/"
+    }
+   ]
+  },
+  {
+   "id": "bukubuku",
+   "title": "泡泡茶：問問有沒有さたぱんびん",
+   "ja": "うちなー茶屋 ぶくぶく「さーたーあんだぎーはありますか？」",
+   "date": "2026-12-16",
+   "when": "12:30–13:15",
+   "where": "那霸市壺屋 1-22-35",
+   "hours": "11:00–18:00（最後點餐 17:00）；週二公休；不接受預約",
+   "note": "查到的菜單與茶點介紹沒有さたぱんびん，不要只指望這裡。牧志公設市場 2 樓的「歩」炸球週三、週日公休，12/16 買不到。",
+   "query": "うちなー茶屋 ぶくぶく",
+   "sources": [
+    {
+     "label": "店家官網",
+     "url": "https://bukubuku.jp/"
+    },
+    {
+     "label": "歩 店休日",
+     "url": "https://www.makishi-public-market.jp/shop/81_sataandagiayumu/"
+    }
+   ]
+  },
+  {
+   "id": "airport",
+   "title": "シーサーのおみやげやさん 那霸機場店",
+   "ja": "シーサーのおみやげやさん 那覇空港店",
+   "date": "2026-12-18",
+   "when": "08:15 抵達機場後",
+   "where": "那霸機場 國際線區域 2 樓",
+   "hours": "07:00–20:30",
+   "note": "先完成報到託運再逛。店在管制區內或外未查到，到場先看指標，預留安檢時間。",
+   "query": "那覇空港 国際線ターミナル",
+   "sources": [
+    {
+     "label": "機場公告",
+     "url": "https://www.naha-airport.co.jp/news/22093/"
+    }
+   ]
   }
  ]
 }

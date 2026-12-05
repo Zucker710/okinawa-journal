@@ -38,19 +38,23 @@ export function home(data, now) {
     <div style="text-align:right"><div class="airport-code">${f.to}</div></div></div>`;
   const live = `<div id="home-live"></div>`;
   const weatherBlock = section("天氣預報", "那霸") + `<section class="card" data-weather></section>`;
+  const stage = (kind, label, extra = "") => `<section class="sea-stage ${kind}" data-sea="${kind}" aria-label="${label}"><div class="sea-slot"></div>${extra}</section>`;
+  const tools = `<div class="sea-tools"><button type="button" class="soft-button" data-sea-next>換個圖案</button><button type="button" class="soft-button" data-motion>暫停動畫</button></div>`;
+  const guardian = stage("shisa", "墨點風獅爺", `<p class="sea-caption"><b>風獅爺</b>祝四個人一路平安</p><div class="sea-tools"><button type="button" class="soft-button" data-motion>暫停動畫</button></div>`);
+  const spots = `<section class="card spot-link"><div><div class="card-title">吉伊卡哇踩點清單</div><p class="small">${data.spots.length} 個點，含時間、地圖與打勾。</p></div><button type="button" class="soft-button" data-spots>打開清單</button></section>`;
   const cover = `<section class="hero" aria-label="沖繩旅行封面"><div class="hero-copy">
       <h2>把海風，<br>留進四日旅程。</h2><p class="hero-desc">虛線是第 3 天的巴士路線，數字是停靠順序。</p>
       <button type="button" class="soft-button" data-day="3">看第 3 天行程</button></div>
       <div class="hero-visual">${islandMap()}</div></section>`;
   return heading("THE JOURNEY AT A GLANCE", "沖繩四日・海島旅行手冊", `${data.meta.travelers} 人同行｜${fmtDate(data.meta.start)}–${fmtDate(data.meta.end)}｜不自駕`) +
-    (before ? cover + live + weatherBlock : live + weatherBlock + cover) +
+    (before ? stage("cover", "墨點海洋：鯨鯊與海龜", tools) + live + spots + weatherBlock + cover : live + spots + weatherBlock + cover) +
     section("航班與住宿") +
     `<div class="grid"><section class="card span-7"><div class="card-title">✈ ${esc(airline)}</div>${flight(outbound, "去程")}<div class="rule"></div>${flight(back, "回程")}<p class="micro">起降時間均為當地時間。</p></section>
       <section class="card span-5"><div class="card-kicker">ACCOMMODATION</div><div class="hotel-name">${esc(hotel.name)}</div>
       <p class="small">${fmtDate(data.hotel.check_in)} 入住至 ${fmtDate(data.hotel.check_out)} 退房 · ${esc(data.hotel.station_walk)}</p>
       <p class="small" lang="ja">${esc(hotel.address)}</p>${placeActions(data, data.hotel.place)}</section></div>` +
     section("四日行程速覽") +
-    `<div class="overview-days">${data.days.map((d) => `<article class="day-preview"><button type="button" data-day="${d.day}"><span class="day-no">DAY 0${d.day}</span><div class="day-date">${fmtDate(d.date)}</div><b>${esc(d.theme)}</b></button></article>`).join("")}</div>`;
+    `<div class="overview-days">${data.days.map((d) => `<article class="day-preview"><button type="button" data-day="${d.day}"><span class="day-no">DAY 0${d.day}</span><div class="day-date">${fmtDate(d.date)}</div><b>${esc(d.theme)}</b></button></article>`).join("")}</div>` + guardian;
 }
 
 const anchors = (day) => (day.anchors ? `<div class="inline-note info"><b>今天的固定時間</b>${day.anchors.map((a) => `${esc(a.time)} ${esc(a.title)}`).join("；")}</div>` : "");
@@ -241,13 +245,22 @@ function checklist(data, checks, now) {
     group("已完成", tasks("已完成"));
 }
 
+function spots(data, checks) {
+  const done = data.spots.filter((s) => checks["spot:" + s.id] === true).length;
+  return `<p class="small">已打卡 ${done}／${data.spots.length}。營業資訊是網路查到的，出發前再核對一次。</p><div class="status-list">${data.spots.map((s) => `<article class="status-row spot ${checks["spot:" + s.id] ? "done" : ""}"><div>
+      <h3>${esc(s.title)}</h3><div class="status-meta">${pill(fmtDate(s.date))}${pill(s.when)}</div>
+      <p class="small" lang="ja">${esc(s.ja)}</p><p><b>位置：</b>${esc(s.where)}</p><p><b>營業：</b>${esc(s.hours)}</p><p>${esc(s.note)}</p>
+      <div class="food-actions">${ext(mapUrl(s.query), "地圖")}${s.sources.map((x) => ext(x.url, x.label)).join("")}</div>
+      <label class="spot-check"><input type="checkbox" data-task="spot:${esc(s.id)}" ${checks["spot:" + s.id] ? "checked" : ""}> 去過了</label></div></article>`).join("")}</div>`;
+}
+
 /* ---------- Tickets and checklist ---------- */
 export function tickets(data, checks, tab, now) {
   const left = data.todo.filter((t) => !isDone(t, checks)).length;
   const button = (id, label) => `<button type="button" class="filter-button ${tab === id ? "active" : ""}" aria-pressed="${tab === id}" data-tab="${id}">${label}</button>`;
   return heading("TICKETS & TO-DO", "票券與待辦", "現場要出示的預約，以及還沒完成的事。") +
-    `<div class="food-filters" role="group" aria-label="切換票券或待辦">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}</div>` +
-    (tab === "todo" ? checklist(data, checks, now) : bookings(data, checks));
+    `<div class="food-filters" role="group" aria-label="切換票券或待辦">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}${button("spots", "吉伊卡哇踩點")}</div>` +
+    (tab === "todo" ? checklist(data, checks, now) : tab === "spots" ? spots(data, checks) : bookings(data, checks));
 }
 
 /* ---------- Preparation ---------- */

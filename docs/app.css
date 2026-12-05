@@ -503,3 +503,22 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
   #emergency-body .source-row{flex-wrap:wrap;row-gap:8px}
   #emergency-body .source-row>div:first-child{flex-basis:100%}
 }
+
+/* Ink-dot sea: the canvas sits between the paper and the journal. */
+#sea{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none}
+.sea-stage{display:flex;flex-direction:column;margin:0 0 14px}
+.sea-stage.cover{height:min(66svh,560px);min-height:360px;cursor:pointer}
+.sea-stage.shisa{height:min(74svh,600px);min-height:400px;margin-top:34px}
+.sea-slot{flex:1;min-height:0}
+.sea-stage.cover .sea-slot{margin:44% 0 12%}
+.sea-tools{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sea-caption{margin:6px 0 4px;text-align:center;color:var(--text-2);font-size:var(--fs-sm)}
+.sea-caption b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--ink)}
+.no-sea .sea-stage{display:none}
+@media(min-width:821px){.sea-stage.cover .sea-slot{margin:210px 0 60px}}
+.spot-link{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.spot-link .card-title,.spot-link p{margin:0}
+.spot>div{min-width:0}
+.spot.done h3{text-decoration:line-through}
+.spot-check{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:var(--fs-sm)}
+.spot-check input{width:22px;height:22px}

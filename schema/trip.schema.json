@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Okinawa trip data",
   "type": "object",
-  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links","callouts","packing"],
+  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links","callouts","packing","spots"],
   "additionalProperties": false,
   "$defs": {
     "status": { "enum": ["booked","confirmed","planned","optional","pending","estimate"] },
@@ -15,6 +15,21 @@
       "properties": { "amount": { "type": "number", "minimum": 0 }, "currency": { "enum": ["TWD","JPY","USD"] } } }
   },
   "properties": {
+    "spots": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+      "required": ["id","title","ja","date","when","where","hours","note","query","sources"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "id": { "$ref": "#/$defs/text" },
+        "title": { "$ref": "#/$defs/text" },
+        "ja": { "$ref": "#/$defs/text" },
+        "when": { "$ref": "#/$defs/text" },
+        "where": { "$ref": "#/$defs/text" },
+        "hours": { "$ref": "#/$defs/text" },
+        "note": { "$ref": "#/$defs/text" },
+        "query": { "$ref": "#/$defs/text" },
+        "sources": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label","url"],
+          "properties": { "label": { "$ref": "#/$defs/text" }, "url": { "$ref": "#/$defs/url" } } } }
+      } } },
     "$schema": { "type": "string" },
     "meta": { "type": "object", "required": ["start","end","travelers","timezone","updated"],
       "properties": { "start": { "$ref": "#/$defs/date" }, "end": { "$ref": "#/$defs/date" }, "updated": { "$ref": "#/$defs/date" }, "travelers": { "type": "integer", "minimum": 1 } } },

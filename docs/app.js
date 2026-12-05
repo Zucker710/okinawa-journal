@@ -5,7 +5,7 @@ import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, i
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
 // Trying the tour buttons in preview mode must not touch the real trip-day progress.
-const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather", tour: "oj2-tour" };
+const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather", tour: "oj2-tour", motion: "oj2-motion" };
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -26,6 +26,19 @@ const state = {
   forecast: cleanForecast(load(KEYS.weather, null)),
   tour: load(KEYS.tour, null),
 };
+
+// The ink-dot sea is decoration: it loads after the journal and the page works without it.
+let sea = null;
+function paintMotion() {
+  $$("[data-motion]").forEach((b) => { b.textContent = sea?.running ? "暫停動畫" : "播放動畫"; });
+}
+async function startSea() {
+  try { sea = (await import("./sea.js")).createSea({ paused: load(KEYS.motion, "on") === "off" }); }
+  catch (error) { console.error(error); }
+  if (!sea) { document.documentElement.classList.add("no-sea"); return; }
+  sea.page(route().page);
+  paintMotion();
+}
 
 let toastTimer;
 function toast(text) {
@@ -92,7 +105,7 @@ function route() {
   return {
     page: PAGES[page] ? page : "home",
     day: page === "itinerary" && state.data.days.some((d) => d.day === Number(sub)) ? Number(sub) : null,
-    tab: page === "tickets" ? (sub === "todo" ? "todo" : "bookings") : null,
+    tab: page === "tickets" ? (["todo", "spots"].includes(sub) ? sub : "bookings") : null,
   };
 }
 
@@ -110,12 +123,13 @@ function show({ page, day, tab }, focus) {
   [$("#desktop-page-label").textContent, $("#mobile-page-label").textContent] = PAGES[page];
   document.title = `${PAGES[page][1]}｜沖繩旅行手冊`;
   window.scrollTo(0, 0);
+  sea?.page(page);
   const title = $(`#page-${page} h1`);
   if (focus && title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
 }
 
 function go(page, day) {
-  const sub = page === "itinerary" ? "/" + (day ?? state.day) : page === "tickets" && state.tab === "todo" ? "/todo" : "";
+  const sub = page === "itinerary" ? "/" + (day ?? state.day) : page === "tickets" && state.tab !== "bookings" ? "/" + state.tab : "";
   const hash = "#" + page + sub;
   if (location.hash !== hash) history.pushState(null, "", hash);
   show(route(), true);
@@ -138,6 +152,7 @@ function setTask(id, done) {
   // Repainting reorders the list; keep the keyboard where the user was.
   const box = $(`[data-task="${CSS.escape(id)}"]`);
   if (box?.offsetParent) box.focus({ preventScroll: true });
+  sea?.redraw();
   toast(done ? "已標記完成" : "已取消完成狀態");
 }
 
@@ -156,6 +171,10 @@ function bindEvents() {
     const hit = (attr) => event.target.closest(`[data-${attr}]`);
     let el;
     if ((el = hit("nav"))) go(el.dataset.nav);
+    else if (hit("motion")) { if (sea) { save(KEYS.motion, sea.toggle() ? "on" : "off"); paintMotion(); } }
+    else if (hit("sea-next")) sea?.next();
+    else if (hit("spots")) { state.tab = "spots"; paintTickets(); go("tickets"); }
+    else if (event.target.closest(".sea-stage.cover")) sea?.next();
     else if ((el = hit("day"))) {
       const day = Number(el.dataset.day);
       if (el.matches(".day-switch")) { state.day = day; paintItinerary(); history.replaceState(null, "", "#itinerary/" + day); $(`.day-switch[data-day="${day}"]`).focus({ preventScroll: true }); }
@@ -164,7 +183,7 @@ function bindEvents() {
     else if ((el = hit("tab"))) {
       state.tab = el.dataset.tab;
       paintTickets();
-      history.replaceState(null, "", "#tickets" + (state.tab === "todo" ? "/todo" : ""));
+      history.replaceState(null, "", "#tickets" + (state.tab === "bookings" ? "" : "/" + state.tab));
       $(`[data-tab="${state.tab}"]`).focus({ preventScroll: true });
     }
     else if ((el = hit("tour"))) {
@@ -274,6 +293,7 @@ async function init() {
   window.addEventListener("online", () => showConnection(false));
   window.addEventListener("offline", () => showConnection(false));
   refreshWeather();
+  requestAnimationFrame(() => setTimeout(startSea, 0));
   if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { $("#update-banner").hidden = false; });
   navigator.serviceWorker?.register("./sw.js").then((r) => r.update()).catch(() => {});
 }

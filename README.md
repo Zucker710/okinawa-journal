@@ -9,6 +9,7 @@
 | `docs/lib.js` / `views.js` / `app.js` | 純函式／畫面樣板／狀態與事件 |
 | `docs/sw.js` | 離線快取（網路超過 3 秒改用快取） |
 | `docs/art.js` | 首頁手繪風沖繩地圖（SVG） |
+| `docs/sea.js` | 墨點海洋動畫（WebGL；裝飾用，載入失敗不影響內容） |
 | `schema/`、`scripts/validate.py` | 資料格式與隱私檢查 |
 | `tests/` | 單元測試與瀏覽器測試 |
 
