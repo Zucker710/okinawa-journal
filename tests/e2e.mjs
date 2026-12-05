@@ -45,12 +45,19 @@ for (const width of [360, 390, 768, 1440]) {
   await shot("sos");
   await page.locator("#emergency-dialog [data-close-dialog]").click();
 
-  for (const name of ["itinerary", "transport", "food", "bookings", "budget", "preparation"]) {
+  for (const name of ["itinerary", "transport", "food", "tickets", "budget", "preparation"]) {
     await page.goto(BASE + "#" + name);
     await page.waitForSelector(`#page-${name}.active .page-heading`);
     await overflow(name); await shot(name);
   }
-  assert.equal(await page.locator("#page-preparation input[data-task]").count(), 11);
+  // U4: five-slot bar; bookings and checklist share one page.
+  if (width <= 820) assert.deepEqual((await page.locator(".mobile-bottom button").allInnerTexts()).map((x) => x.trim()), ["今天", "行程", "票券・待辦", "美食", "更多"]);
+  await page.goto(BASE + "#bookings");
+  await page.waitForSelector("#page-tickets.active .status-row");
+  await page.locator("[data-tab=todo]").click();
+  assert.match(page.url(), /#tickets\/todo$/);
+  await overflow("todo"); await shot("todo");
+  assert.equal(await page.locator("#page-tickets input[data-task]").count(), 11);
   await page.locator("input[data-task=buchi]").check();
   await page.reload();
   assert.ok(await page.locator("input[data-task=buchi]").isChecked(), "checklist must persist");
@@ -97,9 +104,9 @@ assert.equal(await nav.locator("#page-home .empty-state").count(), 0);
 // D2: text contrast against its background (WCAG AA), measured on every page.
 await nav.emulateMedia({ reducedMotion: "reduce" });
 const low = [];
-for (const name of ["home", "itinerary", "transport", "food", "bookings", "budget", "preparation"]) {
+for (const name of ["home", "itinerary", "transport", "food", "tickets", "tickets/todo", "budget", "preparation"]) {
   await nav.goto(BASE + "?now=2026-12-17T10:00:00%2B09:00#" + name);
-  await nav.waitForSelector(`#page-${name}.active .page-heading`);
+  await nav.waitForSelector(`#page-${name.split("/")[0]}.active .page-heading`);
   low.push(...await nav.evaluate(() => {
     const rgba = (s) => { const n = s.match(/[\d.]+/g).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
     const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));

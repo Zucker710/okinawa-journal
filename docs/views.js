@@ -121,11 +121,10 @@ export function food(data) {
 }
 
 /* ---------- Bookings ---------- */
-export function bookings(data) {
+function bookings(data) {
   const { tour, kouri } = data;
   const shop = data.places[kouri.place];
-  return heading("RESERVATIONS & TICKETS", "預約資訊", "訂單編號與 QR code 不放在網站上，請保存在個人裝置。") +
-    `<div class="status-list">${data.bookings.map((b) => `<article class="status-row"><div><h3>${esc(b.title)}</h3><p>${esc(b.note || "")}</p>
+  return `<p class="small">訂單編號與 QR code 不放在網站上，請保存在個人裝置。</p><div class="status-list">${data.bookings.map((b) => `<article class="status-row"><div><h3>${esc(b.title)}</h3><p>${esc(b.note || "")}</p>
       <div class="status-meta">${pill(fmtDate(b.date))}${b.time ? pill(b.time) : ""}${b.seats ? pill(b.seats + " 人") : ""}${b.paid ? pill("已付 " + money(b.paid.amount, b.paid.currency)) : ""}</div>
       ${placeActions(data, b.place)}</div>${statusPill(b.status)}</article>`).join("")}</div>` +
     section("12/17 巴士一日遊") +
@@ -149,7 +148,7 @@ export function budget(data) {
   return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + groups + callout("info", "交通費尚未計入，參考值見「交通資訊」。");
 }
 
-/* ---------- Preparation ---------- */
+/* ---------- Shared: priorities and emergency contacts ---------- */
 const PRIORITY = { high: "優先處理", medium: "一般確認", low: "低優先級" };
 export function emergency(data, mine) {
   const row = (c, extra = "") => `<div class="source-row"><div><b>${esc(c.label)}</b><br><small>${esc(c.note || "")}</small></div><div class="deadline-actions"><a class="soft-button" href="tel:${esc(c.tel)}">${esc(c.tel)}</a>${extra}</div></div>`;
@@ -158,14 +157,27 @@ export function emergency(data, mine) {
     <p class="micro">自行新增的聯絡人只存在本機瀏覽器，不會上傳。</p>`;
 }
 
-export function preparation(data, checks) {
+function checklist(data, checks) {
   const done = data.todo.filter((t) => isDone(t, checks)).length;
   const order = { high: 0, medium: 1, low: 2 };
   const tasks = [...data.todo].sort((a, b) => isDone(a, checks) - isDone(b, checks) || order[a.priority] - order[b.priority]);
-  return heading("BEFORE YOU GO", "行前準備", "勾選狀態只保存在目前這支手機與瀏覽器。") +
-    section("出發清單", `${done} 項完成，尚餘 ${data.todo.length - done} 項`, pill(`${done} / ${data.todo.length}`)) +
-    `<div class="progress-track"><div class="progress-fill" style="width:${(done / data.todo.length) * 100}%"></div></div>
-    <div class="task-list">${tasks.map((t) => { const d = isDone(t, checks); return `<label class="task-item ${d ? "done" : ""}"><input type="checkbox" data-task="${esc(t.id)}" ${d ? "checked" : ""}><span><b>${esc(t.task)}</b><small>${PRIORITY[t.priority]}${t.due && !d ? " · " + fmtInstant(t.due) : ""}</small></span>${pill(d ? "已完成" : "待完成", d ? "done" : "pending")}</label>`; }).join("")}</div>` +
+  return `<p class="small">${done} 項完成，尚餘 ${data.todo.length - done} 項。勾選狀態只保存在這支手機與瀏覽器。</p>
+    <div class="progress-track"><div class="progress-fill" style="width:${(done / data.todo.length) * 100}%"></div></div>
+    <div class="task-list">${tasks.map((t) => { const d = isDone(t, checks); return `<label class="task-item ${d ? "done" : ""}"><input type="checkbox" data-task="${esc(t.id)}" ${d ? "checked" : ""}><span><b>${esc(t.task)}</b><small>${PRIORITY[t.priority]}${t.due && !d ? " · " + fmtInstant(t.due) : ""}</small></span>${pill(d ? "已完成" : "待完成", d ? "done" : "pending")}</label>`; }).join("")}</div>`;
+}
+
+/* ---------- Tickets and checklist ---------- */
+export function tickets(data, checks, tab) {
+  const left = data.todo.filter((t) => !isDone(t, checks)).length;
+  const button = (id, label) => `<button type="button" class="filter-button ${tab === id ? "active" : ""}" aria-pressed="${tab === id}" data-tab="${id}">${label}</button>`;
+  return heading("TICKETS & TO-DO", "票券與待辦", "現場要出示的預約，以及還沒完成的事。") +
+    `<div class="food-filters" role="group" aria-label="切換票券或待辦">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}</div>` +
+    (tab === "todo" ? checklist(data, checks) : bookings(data));
+}
+
+/* ---------- Preparation ---------- */
+export function preparation(data) {
+  return heading("BEFORE YOU GO", "行前準備", "天氣衣物、入境、付款、網路與緊急聯絡。") +
     section("旅行準備資訊") + accordion("衣物與天氣", paragraphs(data.prep.clothing)) +
     data.prep.sections.map((s) => accordion(s.title, paragraphs(s.items))).join("") +
     section("緊急聯絡") + `<section class="card" data-emergency></section>` +

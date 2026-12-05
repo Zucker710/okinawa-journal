@@ -481,3 +481,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .hero-visual{order:-1;min-height:170px;margin:0 0 8px}
 }
 @media(max-width:560px){.sea-caption{display:none}}
+.mobile-bottom button{white-space:nowrap}

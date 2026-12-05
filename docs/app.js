@@ -2,7 +2,7 @@
 import * as view from "./views.js";
 import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext } from "./lib.js";
 
-const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], bookings: ["BOOKINGS", "預約資訊"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
+const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
 const KEYS = { checks: "okinawa-trip-checks", contacts: "oj2-contacts", weather: "oj2-weather" };
 
@@ -18,7 +18,7 @@ const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 
 // Saved values may be damaged or from an older version; drop anything with the wrong shape.
 const state = {
-  data: null, day: 1, filter: "all",
+  data: null, day: 1, filter: "all", tab: "bookings",
   checks: cleanChecks(load(KEYS.checks, {})),
   contacts: cleanContacts(load(KEYS.contacts, [])),
   forecast: cleanForecast(load(KEYS.weather, null)),
@@ -45,7 +45,7 @@ const paintLive = () => paint("#home-live", () => view.homeLive(state.data, stat
 const paintWeather = () => paint("[data-weather]", () => view.weather(state.data, state.forecast));
 const paintContacts = () => ["[data-emergency]", "#emergency-body"].forEach((target) => paint(target, () => view.emergency(state.data, state.contacts)));
 const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now()));
-const paintPreparation = () => { paint("#page-preparation", () => view.preparation(state.data, state.checks)); paintContacts(); };
+const paintTickets = () => paint("#page-tickets", () => view.tickets(state.data, state.checks, state.tab));
 function applyFilter() {
   $$(".food-card").forEach((c) => { c.hidden = state.filter !== "all" && c.dataset.bucket !== state.filter; });
   $$("[data-food-filter]").forEach((b) => { b.classList.toggle("active", b.dataset.foodFilter === state.filter); b.setAttribute("aria-pressed", b.dataset.foodFilter === state.filter); });
@@ -62,13 +62,19 @@ function sheet(open, restoreFocus = true) {
   else if (wasOpen && restoreFocus) $("[data-open-more]").focus();
 }
 
-// The address is "#page" or "#itinerary/3", so Back and shared links restore the same view.
+// The address is "#page", "#itinerary/3" or "#tickets/todo", so Back and shared links restore the same view.
 function route() {
-  const [page, day] = location.hash.slice(1).split("/");
-  return { page: PAGES[page] ? page : "home", day: state.data.days.some((d) => d.day === Number(day)) ? Number(day) : null };
+  let [page, sub] = location.hash.slice(1).split("/");
+  if (page === "bookings") page = "tickets"; // links saved from the earlier version
+  return {
+    page: PAGES[page] ? page : "home",
+    day: page === "itinerary" && state.data.days.some((d) => d.day === Number(sub)) ? Number(sub) : null,
+    tab: page === "tickets" ? (sub === "todo" ? "todo" : "bookings") : null,
+  };
 }
 
-function show({ page, day }, focus) {
+function show({ page, day, tab }, focus) {
+  if (tab && tab !== state.tab) { state.tab = tab; paintTickets(); }
   if (day && day !== state.day) { state.day = day; paintItinerary(); }
   sheet(false, false);
   $$(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + page));
@@ -76,7 +82,7 @@ function show({ page, day }, focus) {
     el.classList.toggle("active", el.dataset.nav === page);
     if (el.dataset.nav === page) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
   });
-  $("[data-open-more]").classList.toggle("active", ["bookings", "budget", "preparation"].includes(page));
+  $("[data-open-more]").classList.toggle("active", ["transport", "budget", "preparation"].includes(page));
   [$("#desktop-page-label").textContent, $("#mobile-page-label").textContent] = PAGES[page];
   document.title = `${PAGES[page][1]}｜沖繩旅行手冊`;
   window.scrollTo(0, 0);
@@ -85,7 +91,8 @@ function show({ page, day }, focus) {
 }
 
 function go(page, day) {
-  const hash = "#" + page + (page === "itinerary" ? "/" + (day ?? state.day) : "");
+  const sub = page === "itinerary" ? "/" + (day ?? state.day) : page === "tickets" && state.tab === "todo" ? "/todo" : "";
+  const hash = "#" + page + sub;
   if (location.hash !== hash) history.pushState(null, "", hash);
   show(route(), true);
 }
@@ -101,7 +108,7 @@ function setTask(id, done) {
   state.checks[id] = done;
   save(KEYS.checks, state.checks);
   paintLive();
-  paintPreparation();
+  paintTickets();
   // Repainting reorders the list; keep the keyboard where the user was.
   const box = $(`[data-task="${CSS.escape(id)}"]`);
   if (box?.offsetParent) box.focus({ preventScroll: true });
@@ -117,6 +124,12 @@ function bindEvents() {
       const day = Number(el.dataset.day);
       if (el.matches(".day-switch")) { state.day = day; paintItinerary(); history.replaceState(null, "", "#itinerary/" + day); $(`.day-switch[data-day="${day}"]`).focus({ preventScroll: true }); }
       else go("itinerary", day);
+    }
+    else if ((el = hit("tab"))) {
+      state.tab = el.dataset.tab;
+      paintTickets();
+      history.replaceState(null, "", "#tickets" + (state.tab === "todo" ? "/todo" : ""));
+      $(`[data-tab="${state.tab}"]`).focus({ preventScroll: true });
     }
     else if ((el = hit("food-filter"))) { state.filter = el.dataset.foodFilter; applyFilter(); }
     else if ((el = hit("driver"))) driverCard(el.dataset.driver);
@@ -198,8 +211,9 @@ async function init() {
 
   paint("#page-home", () => view.home(state.data));
   paintItinerary();
-  for (const name of ["transport", "food", "bookings", "budget"]) paint("#page-" + name, () => view[name](state.data));
-  paintPreparation();
+  for (const name of ["transport", "food", "budget", "preparation"]) paint("#page-" + name, () => view[name](state.data));
+  paintContacts();
+  paintTickets();
   paintLive();
   paintWeather();
   applyFilter();
