@@ -1,6 +1,6 @@
 // State, routing and events. Templates live in views.js, pure logic in lib.js.
 import * as view from "./views.js";
-import { esc } from "./lib.js";
+import { esc, cleanChecks, cleanContacts, cleanForecast } from "./lib.js";
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], bookings: ["BOOKINGS", "預約資訊"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
@@ -16,7 +16,13 @@ const now = () => (preview && !Number.isNaN(Date.parse(preview)) ? new Date(prev
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast("此瀏覽器無法儲存資料"); } };
 
-const state = { data: null, day: 1, filter: "all", checks: load(KEYS.checks, {}), contacts: load(KEYS.contacts, []), forecast: load(KEYS.weather, null) };
+// Saved values may be damaged or from an older version; drop anything with the wrong shape.
+const state = {
+  data: null, day: 1, filter: "all",
+  checks: cleanChecks(load(KEYS.checks, {})),
+  contacts: cleanContacts(load(KEYS.contacts, [])),
+  forecast: cleanForecast(load(KEYS.weather, null)),
+};
 
 let toastTimer;
 function toast(text) {
@@ -32,12 +38,12 @@ function paint(selector, template) {
   const el = $(selector);
   if (!el) return;
   try { el.innerHTML = template(); }
-  catch (error) { console.error(error); el.innerHTML = '<div class="empty-state">這個區塊暫時無法顯示。</div>'; }
+  catch (error) { console.error(error); el.innerHTML = '<div class="empty-state">這個區塊暫時無法顯示。<br><button type="button" class="soft-button" data-refresh>重新載入</button></div>'; }
 }
 
 const paintLive = () => paint("#home-live", () => view.homeLive(state.data, state.checks, now()));
 const paintWeather = () => paint("[data-weather]", () => view.weather(state.data, state.forecast));
-const paintContacts = () => $$("[data-emergency], #emergency-body").forEach((el) => { el.innerHTML = view.emergency(state.data, state.contacts); });
+const paintContacts = () => ["[data-emergency]", "#emergency-body"].forEach((target) => paint(target, () => view.emergency(state.data, state.contacts)));
 const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day));
 const paintPreparation = () => { paint("#page-preparation", () => view.preparation(state.data, state.checks)); paintContacts(); };
 function applyFilter() {
@@ -45,20 +51,43 @@ function applyFilter() {
   $$("[data-food-filter]").forEach((b) => { b.classList.toggle("active", b.dataset.foodFilter === state.filter); b.setAttribute("aria-pressed", b.dataset.foodFilter === state.filter); });
 }
 
-function sheet(open) {
-  for (const el of [$("#more-backdrop"), $("#more-sheet")]) { el.classList.toggle("open", open); el.setAttribute("aria-hidden", !open); }
+function sheet(open, restoreFocus = true) {
+  const panel = $("#more-sheet");
+  const wasOpen = panel.classList.contains("open");
+  for (const el of [$("#more-backdrop"), panel]) { el.classList.toggle("open", open); el.setAttribute("aria-hidden", !open); }
+  panel.inert = !open;
+  for (const el of [$(".app-shell"), $(".mobile-bottom")]) el.inert = open;
   $("[data-open-more]").setAttribute("aria-expanded", open);
+  if (open) panel.querySelector("button").focus();
+  else if (wasOpen && restoreFocus) $("[data-open-more]").focus();
 }
 
-function setPage(page, updateHash = true) {
-  if (!PAGES[page]) return;
+// The address is "#page" or "#itinerary/3", so Back and shared links restore the same view.
+function route() {
+  const [page, day] = location.hash.slice(1).split("/");
+  return { page: PAGES[page] ? page : "home", day: state.data.days.some((d) => d.day === Number(day)) ? Number(day) : null };
+}
+
+function show({ page, day }, focus) {
+  if (day && day !== state.day) { state.day = day; paintItinerary(); }
+  sheet(false, false);
   $$(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + page));
-  $$("[data-nav]").forEach((el) => el.classList.toggle("active", el.dataset.nav === page));
+  $$("[data-nav]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.nav === page);
+    if (el.dataset.nav === page) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
+  });
   $("[data-open-more]").classList.toggle("active", ["bookings", "budget", "preparation"].includes(page));
   [$("#desktop-page-label").textContent, $("#mobile-page-label").textContent] = PAGES[page];
-  if (updateHash) history.replaceState(null, "", "#" + page);
-  sheet(false);
+  document.title = `${PAGES[page][1]}｜沖繩旅行手冊`;
   window.scrollTo(0, 0);
+  const title = $(`#page-${page} h1`);
+  if (focus && title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+}
+
+function go(page, day) {
+  const hash = "#" + page + (page === "itinerary" ? "/" + (day ?? state.day) : "");
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  show(route(), true);
 }
 
 function driverCard(id) {
@@ -73,6 +102,9 @@ function setTask(id, done) {
   save(KEYS.checks, state.checks);
   paintLive();
   paintPreparation();
+  // Repainting reorders the list; keep the keyboard where the user was.
+  const box = $(`[data-task="${CSS.escape(id)}"]`);
+  if (box?.offsetParent) box.focus({ preventScroll: true });
   toast(done ? "已標記完成" : "已取消完成狀態");
 }
 
@@ -80,8 +112,12 @@ function bindEvents() {
   document.addEventListener("click", (event) => {
     const hit = (attr) => event.target.closest(`[data-${attr}]`);
     let el;
-    if ((el = hit("nav"))) setPage(el.dataset.nav);
-    else if ((el = hit("day"))) { state.day = Number(el.dataset.day); paintItinerary(); if (el.closest("#page-home")) setPage("itinerary"); }
+    if ((el = hit("nav"))) go(el.dataset.nav);
+    else if ((el = hit("day"))) {
+      const day = Number(el.dataset.day);
+      if (el.matches(".day-switch")) { state.day = day; paintItinerary(); history.replaceState(null, "", "#itinerary/" + day); $(`.day-switch[data-day="${day}"]`).focus({ preventScroll: true }); }
+      else go("itinerary", day);
+    }
     else if ((el = hit("food-filter"))) { state.filter = el.dataset.foodFilter; applyFilter(); }
     else if ((el = hit("driver"))) driverCard(el.dataset.driver);
     else if ((el = hit("done"))) setTask(el.dataset.done, true);
@@ -104,7 +140,11 @@ function bindEvents() {
     paintContacts();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") sheet(false); });
-  window.addEventListener("hashchange", () => setPage(location.hash.slice(1), false));
+  window.addEventListener("popstate", () => show(route(), true));
+  window.addEventListener("hashchange", () => show(route(), false));
+  window.addEventListener("error", () => toast("發生錯誤，請按更新再試一次"));
+  window.addEventListener("unhandledrejection", () => toast("發生錯誤，請按更新再試一次"));
+  $(".skip-link").addEventListener("click", (e) => { e.preventDefault(); $(".page.active h1")?.setAttribute("tabindex", "-1"); $(".page.active h1")?.focus(); });
   // Keep the Today card current while the page stays open or comes back to the foreground.
   setInterval(paintLive, 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { paintLive(); refreshWeather(); } });
@@ -143,6 +183,7 @@ async function init() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     fromCache = response.headers.has("x-from-cache");
     state.data = await response.json();
+    if (!Array.isArray(state.data?.days) || !state.data.days.length) throw new Error("unexpected data shape");
   } catch (error) {
     console.error(error);
     $("#page-home").innerHTML = '<div class="loading-shell"><h1>旅行資料暫時無法載入</h1><p>請確認網路後重新整理。</p><button type="button" class="primary-button" data-refresh>重新載入</button></div>';
@@ -160,7 +201,8 @@ async function init() {
   paintWeather();
   applyFilter();
   bindEvents();
-  setPage(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "home", false);
+  sheet(false, false);
+  show(route(), false);
 
   showConnection(fromCache);
   window.addEventListener("online", () => showConnection(false));

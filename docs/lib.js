@@ -58,6 +58,11 @@ export function nowNext(day, now) {
   };
 }
 
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+export const cleanChecks = (v) => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "boolean")) : {});
+export const cleanContacts = (v) => (Array.isArray(v) ? v.filter((c) => typeof c?.label === "string" && typeof c?.tel === "string") : []);
+export const cleanForecast = (v) => (Array.isArray(v?.days) && typeof v.fetched === "string" && !Number.isNaN(Date.parse(v.fetched)) ? v : null);
+
 export const isDone = (task, checks) => checks[task.id] ?? task.done;
 
 export function timeLeft(iso, now) {

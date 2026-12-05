@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nowNext, tripPhase, esc, fmtDate, timeLeft } from "../docs/lib.js";
+import { nowNext, tripPhase, esc, fmtDate, timeLeft, cleanChecks, cleanContacts, cleanForecast } from "../docs/lib.js";
 
 const data = JSON.parse(readFileSync(new URL("../docs/data/trip.json", import.meta.url)));
 const at = (s) => new Date(s);
@@ -35,4 +35,11 @@ test("formatting helpers", () => {
   assert.equal(fmtDate("2026-12-15"), "12/15（二）");
   assert.equal(esc('<a "x">'), "&lt;a &quot;x&quot;&gt;");
   assert.equal(timeLeft("2026-12-12T00:00:00+09:00", at("2026-12-05T00:00:00+09:00")), "剩 7 天");
+});
+
+test("damaged saved values are dropped", () => {
+  assert.deepEqual(cleanChecks("oops"), {});
+  assert.deepEqual(cleanChecks({ a: true, b: "yes" }), { a: true });
+  assert.deepEqual(cleanContacts([null, { label: "a", tel: "1" }, { label: 2 }]), [{ label: "a", tel: "1" }]);
+  assert.equal(cleanForecast({ days: [] }), null);
 });

@@ -34,6 +34,6 @@ GitHub Pages 網站是公開的（`noindex` 只是請搜尋引擎不要收錄）
 ## 路線圖
 - [x] P0 修正與隱私、status enum、JSON Schema CI、單一資料來源
 - [x] P1 Today／Now-Next、SW 逾時與離線狀態、期限與 CTA、給司機看卡、緊急聯絡與天氣預報
-- [ ] P2 token 化與對比、路由與焦點、錯誤邊界、callouts、文案（結構化 place 欄位已完成）
+- [x] P2 色彩與字級 token、對比檢查、路由與焦點、錯誤邊界、callouts、文案、結構化 place 欄位
 - [ ] P3 動畫與省電、深色模式與列印、記帳分帳、ICS、自託管字型
 - [ ] P4 多人同步（需先決定帳號與隱私方案）

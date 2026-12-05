@@ -7,6 +7,8 @@ const ext = (url, label) => `<a class="text-link" href="${esc(url)}" target="_bl
 const heading = (en, title, desc) => `<div class="page-heading"><div><div class="en-title">${en}</div><h1>${title}</h1><p>${desc}</p></div></div>`;
 const section = (title, desc = "", aside = "") => `<div class="section-head"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ""}</div>${aside}</div>`;
 const accordion = (title, body) => `<details class="accordion"><summary>${esc(title)}</summary><div class="accordion-body">${body}</div></details>`;
+const CALLOUT = { info: "提醒", warning: "注意", critical: "重要" };
+const callout = (level, text, title = CALLOUT[level]) => `<div class="inline-note ${level}"><b>${esc(title)}</b>${esc(text)}</div>`;
 const paragraphs = (list) => list.map((x) => `<p>• ${esc(x)}</p>`).join("");
 
 function placeActions(data, id) {
@@ -51,7 +53,7 @@ export function homeLive(data, checks, now) {
     const block = (label, item) => item ? `<div class="now-block"><div class="card-kicker">${label} · ${esc(item.time)}</div><h3>${esc(item.title)}</h3>${item.note ? `<p class="small">${esc(item.note)}</p>` : ""}${statusPill(item.status)}${placeActions(data, item.place)}</div>` : "";
     today = `<div class="card-title">TODAY · DAY 0${day.day} ${esc(day.theme)}</div><div class="now-grid">${block("現在", current) || block("上一項", previous)}${block("下一站", next)}</div>` +
       (between.length ? `<p class="small"><b>期間行程（時間未定）：</b>${between.map((i) => esc(i.title)).join(" → ")}</p>` : "") +
-      (!next ? `<p class="small">今天沒有後續的定時行程。</p>` : "") +
+      (!next ? `<p class="small">今天沒有其他固定時間的行程。</p>` : "") +
       `<button type="button" class="soft-button" data-day="${day.day}">看完整時間軸</button>`;
   } else {
     today = `<div class="card-title">旅程已結束</div><p class="small">歡迎回家。可到「旅費管理」整理支出。</p>`;
@@ -92,18 +94,18 @@ export function itinerary(data, number) {
     `<div class="day-switcher">${data.days.map((d) => `<button type="button" class="day-switch ${d === day ? "active" : ""}" aria-pressed="${d === day}" data-day="${d.day}">DAY 0${d.day}<small>${fmtDate(d.date)}</small></button>`).join("")}</div>
     <div class="timeline-shell"><div class="timeline-heading"><div><div class="eyebrow">DAY 0${day.day} · ${fmtDate(day.date)}</div><h2>${esc(day.theme)}</h2></div>${pill(day.badge, "ocean")}</div>
     <div class="timeline-list">${timeline}</div>
-    <div class="day-notes">${day.notes.map((n) => `<div class="inline-note">${esc(n)}</div>`).join("")}</div></div>`;
+    <div class="day-notes">${day.notes.map((n) => callout("info", n)).join("")}</div></div>`;
 }
 
 /* ---------- Transport ---------- */
 export function transport(data) {
-  return heading("GETTING AROUND", "交通資訊", "四人同行、不自駕。費用為先前的參考值，不是固定車資。") +
+  return heading("GETTING AROUND", "交通資訊", "四人同行、不自駕。費用僅供參考，不是固定車資。") +
     `<section class="card">${paragraphs(data.transport.principles)}</section>` + section("已整理的路線") +
     `<div class="route-grid">${data.transport.routes.map((r) => `<article class="route-card"><div class="card-kicker">${esc(r.mode)}</div>
       <div class="route-pair"><div class="route-point"><small>FROM</small><b>${esc(r.origin)}</b></div><div class="route-arrow">→</div><div class="route-point"><small>TO</small><b>${esc(r.destination)}</b></div></div>
       <div class="route-meta"><div><span>預估時間</span><b>${esc(r.time)}</b></div><div><span>費用參考</span><b>${esc(r.fare)}</b></div></div>
       <p>${esc(r.status)}。${esc(r.note)}</p><p><b>備選：</b>${esc(r.alternative)}</p>${ext(routeUrl(r.origin, r.destination), "Google Maps 路線")}</article>`).join("")}</div>
-    <div class="inline-note warning">Uber／計程車以 App 當下總價為準，確認車型可乘坐四人並放得下行李。</div>`;
+    ${callout("warning", "Uber／計程車以 App 當下總價為準，確認車型可坐四人並放得下行李。")}`;
 }
 
 /* ---------- Food ---------- */
@@ -126,7 +128,7 @@ export function bookings(data) {
       <div class="status-meta">${pill(fmtDate(b.date))}${b.time ? pill(b.time) : ""}${b.seats ? pill(b.seats + " 人") : ""}${b.paid ? pill("已付 " + money(b.paid.amount, b.paid.currency)) : ""}</div>
       ${placeActions(data, b.place)}</div>${statusPill(b.status)}</article>`).join("")}</div>` +
     section("12/17 巴士一日遊") +
-    `<div class="inline-note warning"><b>取消期限</b><br>${esc(tour.cancellation)}</div>` +
+    callout("critical", tour.cancellation, "取消期限") +
     accordion("集合與解散地點", `<p><b>${esc(tour.title)}</b></p><p><b>集合：</b>${esc(tour.meeting)}；${tour.meeting_time} 集合，${tour.departure_time} 出發。</p><p><b>解散：</b>約 ${tour.return_time} · ${esc(tour.return_place)}</p>
       <p><b>備選集合：</b></p>${paragraphs(tour.alt_meetings.map((m) => `${m.place}（${m.meeting_time} 集合／${m.departure_time} 出發）`))}
       <p><b>備選解散：</b>${esc(tour.alt_return.time)} ${esc(tour.alt_return.place)}。${esc(tour.alt_return.note)}</p>${paragraphs(tour.notes)}`) +
@@ -143,7 +145,7 @@ export function budget(data) {
     return `<section class="currency-section"><div class="currency-heading"><h3>${c}</h3><span class="small">${name} · 不換算、不混加</span></div>
       ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}</section>`;
   }).join("");
-  return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + groups + `<div class="inline-note">交通費尚未建立可靠總額，參考值見「交通資訊」。</div>`;
+  return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + groups + callout("info", "交通費尚未計入，參考值見「交通資訊」。");
 }
 
 /* ---------- Preparation ---------- */

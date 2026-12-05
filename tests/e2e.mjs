@@ -74,6 +74,53 @@ await calm.waitForSelector("#page-home .today-card");
 assert.deepEqual(await calm.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.querySelector("#ocean-atmosphere")).display]), ["auto", "none"]);
 await calm.close();
 
+// U2: Back returns to the previous view, focus follows, and the day is in the address.
+const nav = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await nav.route(/^https:/, (route) => route.abort());
+await nav.goto(BASE);
+await nav.locator("#page-home [data-day='3']").first().click();
+assert.match(nav.url(), /#itinerary\/3$/);
+assert.equal(await nav.evaluate(() => document.activeElement.tagName), "H1");
+await nav.goBack();
+await nav.waitForSelector("#page-home.active");
+await nav.locator("[data-open-more]").click();
+assert.ok(await nav.evaluate(() => document.querySelector("#more-sheet").contains(document.activeElement) && document.querySelector(".app-shell").inert));
+await nav.keyboard.press("Escape");
+assert.ok(await nav.evaluate(() => document.activeElement.matches("[data-open-more]")));
+
+// U6: damaged storage must not stop the journal from loading.
+await nav.evaluate(() => { localStorage.setItem("okinawa-trip-checks", "[1"); localStorage.setItem("oj2-contacts", '{"a":1}'); localStorage.setItem("oj2-weather", '"x"'); });
+await nav.reload();
+await nav.waitForSelector("#page-home .today-card");
+assert.equal(await nav.locator("#page-home .empty-state").count(), 0);
+
+// D2: text contrast against its background (WCAG AA), measured on every page.
+await nav.emulateMedia({ reducedMotion: "reduce" });
+const low = [];
+for (const name of ["home", "itinerary", "transport", "food", "bookings", "budget", "preparation"]) {
+  await nav.goto(BASE + "?now=2026-12-17T10:00:00%2B09:00#" + name);
+  await nav.waitForSelector(`#page-${name}.active .page-heading`);
+  low.push(...await nav.evaluate(() => {
+    const rgba = (s) => { const n = s.match(/[\d.]+/g).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
+    const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
+    const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const background = (el) => {
+      const layers = [];
+      for (let node = el; node; node = node.parentElement) layers.unshift(rgba(getComputedStyle(node).backgroundColor));
+      return layers.reduce((base, layer) => over(layer, base), [255, 255, 255]);
+    };
+    return [...document.querySelectorAll("body *")].filter((el) => el.checkVisibility() && !el.closest(".task-item.done, [aria-hidden=true]") && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).flatMap((el) => {
+      const style = getComputedStyle(el), bg = background(el), fg = over(rgba(style.color), bg);
+      const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+      return ratio < (large ? 3 : 4.5) ? [`${el.tagName}.${el.className} "${el.textContent.trim().slice(0, 20)}" ${ratio.toFixed(2)}`] : [];
+    });
+  }));
+}
+assert.deepEqual([...new Set(low)], [], "low contrast text");
+await nav.close();
+
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
 const page = await context.newPage();
