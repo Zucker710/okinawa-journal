@@ -21,7 +21,7 @@
     "flights": { "type": "object", "required": ["airline","outbound","return"] },
     "hotel": { "type": "object", "required": ["place","check_in","check_out"] },
     "places": { "type": "object", "additionalProperties": { "type": "object", "required": ["name","ja","query"], "additionalProperties": false,
-      "properties": { "name": { "$ref": "#/$defs/text" }, "ja": { "$ref": "#/$defs/text" }, "address": { "$ref": "#/$defs/text" }, "phone": { "$ref": "#/$defs/text" }, "query": { "$ref": "#/$defs/text" } } } },
+      "properties": { "name": { "$ref": "#/$defs/text" }, "ja": { "$ref": "#/$defs/text" }, "address": { "$ref": "#/$defs/text" }, "phone": { "$ref": "#/$defs/text" }, "query": { "$ref": "#/$defs/text" }, "area": { "type": "boolean" } } } },
     "days": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["day","date","theme","badge","notes","items"],
       "properties": { "date": { "$ref": "#/$defs/date" }, "items": { "type": "array", "minItems": 1, "items": {
         "type": "object", "required": ["time","title","kind"], "additionalProperties": false,

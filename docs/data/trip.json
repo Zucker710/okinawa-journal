@@ -64,7 +64,8 @@
   "kumoji": {
    "name": "久茂地（Buchi）",
    "ja": "那覇市久茂地",
-   "query": "那覇市久茂地"
+   "query": "那覇市久茂地",
+   "area": true
   },
   "kokusai": {
    "name": "國際通",
@@ -713,7 +714,6 @@
     "origin": "那霸機場（OKA）",
     "destination": "THE NEST NAHA／旭橋站",
     "mode": "Yui Rail 單軌電車＋步行",
-    "time": "未記錄",
     "status": "參考票價，出發前再確認",
     "note": "飯店距旭橋站步行約 4–7 分鐘；四人搭乘前確認行李與車型。",
     "alternative": "Uber／計程車：需依當下 App 報價及行李量評估。",
@@ -725,15 +725,13 @@
     "mode": "Uber／計程車",
     "time": "約 4 分鐘（估計）",
     "status": "估計值，依當日路況",
-    "note": "第三天 08:35 集合、08:45 出發；請提前 10 分鐘抵達。車資未記錄。",
-    "alternative": "步行路線與當日叫車狀況可再比較。",
-    "fare": "未記錄"
+    "note": "第三天 08:35 集合、08:45 出發；請提前 10 分鐘抵達。",
+    "alternative": "步行路線與當日叫車狀況可再比較。"
    },
    {
     "origin": "首里城周邊",
     "destination": "SAN-A PARCO CITY",
     "mode": "Uber／計程車",
-    "time": "未記錄",
     "status": "歷史 App 報價，非固定車資",
     "note": "搭車前確認上車點、車型、行李空間及 App 即時報價。",
     "alternative": "391 路線巴士；班次及票價出發前再確認。",

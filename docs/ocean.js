@@ -124,8 +124,6 @@
     state.dpr = Math.min(window.devicePixelRatio || 1, smallScreen() ? 1.15 : 1.4);
     canvas.width = Math.round(w * state.dpr);
     canvas.height = Math.round(h * state.dpr);
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
 
     const bubbleCount = smallScreen() ? 16 : 30;
@@ -346,7 +344,8 @@
   }
 
   function run() {
-    if (reduced.matches || document.hidden) {
+    // Phones and data saver skip the always-on layer to spare battery.
+    if (reduced.matches || document.hidden || window.innerWidth <= 820 || navigator.connection?.saveData) {
       if (state.frame) cancelAnimationFrame(state.frame);
       state.frame = 0;
       draw(0, true);
@@ -673,19 +672,12 @@
     state.pointer.active = true;
   }, { passive: true });
 
-  window.addEventListener("pointerdown", event => {
-    state.ripples.push({ x: event.clientX, y: event.clientY, radius: 2, life: 1 });
-    if (state.ripples.length > 7) state.ripples.shift();
-    state.textPoints = makeTextPoints("海風");
-    state.textUntil = performance.now() + 1500;
-  }, { passive: true });
-
   let lastW = window.innerWidth, resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (window.innerWidth === lastW) return;
-      lastW = window.innerWidth; resize();
+      lastW = window.innerWidth; resize(); run();
     }, 200);
   }, { passive: true });
   document.addEventListener("visibilitychange", () => {

@@ -28,5 +28,9 @@ raw = json.dumps(data, ensure_ascii=False)
 errors += [f"private field present: {k}" for k in ("booking_code", "booking_reference", "product_id", "passport") if f'"{k}"' in raw]
 errors += [f"private-looking file: {p.relative_to(ROOT)}" for p in ROOT.rglob("*") if p.suffix.lower() in {".pdf", ".xlsx", ".pptx"}]
 
+# Design tokens: raw hex colours belong in the first :root block only.
+css = (ROOT / "docs/app.css").read_text(encoding="utf-8")
+errors += [f"app.css: hex colour outside :root: {c}" for c in re.findall(r"#[0-9a-fA-F]{3,8}(?=[;,)\s}!])", css[css.index("}") + 1:])]
+
 print("\n".join(errors) if errors else "OK: trip.json is valid")
 sys.exit(1 if errors else 0)

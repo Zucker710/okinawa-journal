@@ -121,6 +121,21 @@ for (const name of ["home", "itinerary", "transport", "food", "bookings", "budge
 assert.deepEqual([...new Set(low)], [], "low contrast text");
 await nav.close();
 
+// U1 next stop, D2 minimum size, D6 no ambient layer on phones, D5 no empty fields.
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await phone.route(/^https:/, (route) => route.abort());
+await phone.goto(BASE + "?now=2026-12-16T09:30:00%2B09:00");
+assert.match(await phone.locator(".today-card").innerText(), /下一站 · 09:50–11:20 · 還有 20 分鐘/);
+await phone.locator("[data-nav=itinerary]:visible").click();
+assert.match(await phone.locator(".timeline-item.next h3").innerText(), /牧志公設市場/);
+assert.equal(await phone.locator("#ocean-atmosphere").isVisible(), false);
+assert.ok(await phone.evaluate(() => [...document.querySelectorAll("#app-content *, .mobile-bottom *")].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).every((e) => parseFloat(getComputedStyle(e).fontSize) >= 12)), "text under 12px");
+assert.doesNotMatch(await phone.locator("#app-content").textContent(), /未記錄|未提供/);
+await phone.mouse.wheel(0, 900);
+await phone.waitForTimeout(600);
+assert.ok((await phone.locator(".day-switcher").boundingBox()).y < 80, "day switcher stays in view");
+await phone.close();
+
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
 const page = await context.newPage();

@@ -1,6 +1,6 @@
 // State, routing and events. Templates live in views.js, pure logic in lib.js.
 import * as view from "./views.js";
-import { esc, cleanChecks, cleanContacts, cleanForecast } from "./lib.js";
+import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext } from "./lib.js";
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], bookings: ["BOOKINGS", "預約資訊"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
 const ICONS = { home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>', itinerary: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>', transport: '<path d="M5 17h14l-1-9H6Z"/><path d="M7 17v3m10-3v3M8 10h8"/>', food: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c3 2 4 5 4 8h-4"/>', more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', bookings: '<path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16"/>', budget: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18m-6 5h3"/>', preparation: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/>' };
@@ -44,7 +44,7 @@ function paint(selector, template) {
 const paintLive = () => paint("#home-live", () => view.homeLive(state.data, state.checks, now()));
 const paintWeather = () => paint("[data-weather]", () => view.weather(state.data, state.forecast));
 const paintContacts = () => ["[data-emergency]", "#emergency-body"].forEach((target) => paint(target, () => view.emergency(state.data, state.contacts)));
-const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day));
+const paintItinerary = () => paint("#page-itinerary", () => view.itinerary(state.data, state.day, now()));
 const paintPreparation = () => { paint("#page-preparation", () => view.preparation(state.data, state.checks)); paintContacts(); };
 function applyFilter() {
   $$(".food-card").forEach((c) => { c.hidden = state.filter !== "all" && c.dataset.bucket !== state.filter; });
@@ -146,7 +146,10 @@ function bindEvents() {
   window.addEventListener("unhandledrejection", () => toast("發生錯誤，請按更新再試一次"));
   $(".skip-link").addEventListener("click", (e) => { e.preventDefault(); $(".page.active h1")?.setAttribute("tabindex", "-1"); $(".page.active h1")?.focus(); });
   // Keep the Today card current while the page stays open or comes back to the foreground.
-  setInterval(paintLive, 60e3);
+  // The itinerary is repainted only when the next stop changes, so opened notes stay open.
+  const nextKey = () => state.data.days.map((d) => nowNext(d, now()).next?.title).join("|");
+  let lastKey = nextKey();
+  setInterval(() => { paintLive(); if (lastKey !== (lastKey = nextKey())) paintItinerary(); }, 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { paintLive(); refreshWeather(); } });
 }
 
@@ -186,7 +189,7 @@ async function init() {
     if (!Array.isArray(state.data?.days) || !state.data.days.length) throw new Error("unexpected data shape");
   } catch (error) {
     console.error(error);
-    $("#page-home").innerHTML = '<div class="loading-shell"><h1>旅行資料暫時無法載入</h1><p>請確認網路後重新整理。</p><button type="button" class="primary-button" data-refresh>重新載入</button></div>';
+    $("#page-home").innerHTML = '<div class="loading-shell"><h1>旅行資料暫時無法載入</h1><p>請確認網路後重新整理。</p><button type="button" class="primary-button" data-refresh>重新載入</button><p>緊急：警察 <a href="tel:110">110</a>、消防／救護 <a href="tel:119">119</a></p></div>';
     document.addEventListener("click", (e) => { if (e.target.closest("[data-refresh]")) location.reload(); });
     return;
   }
@@ -208,6 +211,7 @@ async function init() {
   window.addEventListener("online", () => showConnection(false));
   window.addEventListener("offline", () => showConnection(false));
   refreshWeather();
+  if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { $("#update-banner").hidden = false; });
   navigator.serviceWorker?.register("./sw.js").then((r) => r.update()).catch(() => {});
 }
 

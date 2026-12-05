@@ -1,5 +1,5 @@
 // Page templates. Every dynamic value goes through esc().
-import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, isDone, timeLeft, mapUrl, routeUrl } from "./lib.js";
+import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, untilStart, japanDate, isDone, timeLeft, mapUrl, routeUrl } from "./lib.js";
 
 const pill = (text, kind = "") => `<span class="pill ${kind}">${esc(text)}</span>`;
 const statusPill = (s) => (s ? pill(...STATUS[s]) : "");
@@ -13,7 +13,7 @@ const paragraphs = (list) => list.map((x) => `<p>• ${esc(x)}</p>`).join("");
 
 function placeActions(data, id) {
   const p = data.places[id];
-  if (!p) return "";
+  if (!p || p.area) return "";
   return `<div class="food-actions">${ext(mapUrl(p.query), "Google Maps")}<button type="button" class="link-button" data-driver="${esc(id)}">給司機看</button></div>`;
 }
 
@@ -50,7 +50,7 @@ export function homeLive(data, checks, now) {
   } else if (phase.phase === "during") {
     const day = data.days.find((d) => d.date === phase.today);
     const { current, previous, between, next } = nowNext(day, now);
-    const block = (label, item) => item ? `<div class="now-block"><div class="card-kicker">${label} · ${esc(item.time)}</div><h3>${esc(item.title)}</h3>${item.note ? `<p class="small">${esc(item.note)}</p>` : ""}${statusPill(item.status)}${placeActions(data, item.place)}</div>` : "";
+    const block = (label, item) => item ? `<div class="now-block"><div class="card-kicker">${label} · ${esc(item.time)}${label === "下一站" ? " · " + untilStart(day, item, now) : ""}</div><h3>${esc(item.title)}</h3>${item.note ? `<p class="small">${esc(item.note)}</p>` : ""}${statusPill(item.status)}${placeActions(data, item.place)}</div>` : "";
     today = `<div class="card-title">TODAY · DAY 0${day.day} ${esc(day.theme)}</div><div class="now-grid">${block("現在", current) || block("上一項", previous)}${block("下一站", next)}</div>` +
       (between.length ? `<p class="small"><b>期間行程（時間未定）：</b>${between.map((i) => esc(i.title)).join(" → ")}</p>` : "") +
       (!next ? `<p class="small">今天沒有其他固定時間的行程。</p>` : "") +
@@ -82,12 +82,13 @@ export function weather(data, forecast) {
 }
 
 /* ---------- Itinerary ---------- */
-export function itinerary(data, number) {
+export function itinerary(data, number, now) {
   const day = data.days.find((d) => d.day === number) || data.days[0];
-  const timeline = day.items.map((i) => `<article class="timeline-item ${i.kind === "transport" ? "transport" : i.important ? "important" : ""}">
+  const upcoming = day.date === japanDate(now) ? nowNext(day, now).next : null;
+  const timeline = day.items.map((i) => `<article class="timeline-item ${i.kind === "transport" ? "transport" : i.important ? "important" : ""}${i === upcoming ? " next" : ""}">
     <div class="timeline-time">${esc(i.time)}</div><div class="timeline-rail"><i class="timeline-dot"></i></div>
     <div class="timeline-copy"><h3>${esc(i.title)}</h3>
-    <div class="location-line">${esc(data.places[i.place]?.name || "")}${i.fee ? " · " + esc(i.fee) : ""} ${statusPill(i.status)}</div>
+    <div class="location-line">${esc(data.places[i.place]?.name || "")}${i.fee ? " · " + esc(i.fee) : ""} ${statusPill(i.status)}${i === upcoming ? pill("下一站", "ocean") : ""}</div>
     ${i.note ? `<p>${esc(i.note)}</p>` : ""}${i.detail ? `<details><summary>展開重要提醒</summary><p>${esc(i.detail)}</p></details>` : ""}
     ${placeActions(data, i.place)}</div></article>`).join("");
   return heading("FOUR DAYS IN OKINAWA", "四日行程", "切換日期查看活動、移動與重要提醒。") +
@@ -103,7 +104,7 @@ export function transport(data) {
     `<section class="card">${paragraphs(data.transport.principles)}</section>` + section("已整理的路線") +
     `<div class="route-grid">${data.transport.routes.map((r) => `<article class="route-card"><div class="card-kicker">${esc(r.mode)}</div>
       <div class="route-pair"><div class="route-point"><small>FROM</small><b>${esc(r.origin)}</b></div><div class="route-arrow">→</div><div class="route-point"><small>TO</small><b>${esc(r.destination)}</b></div></div>
-      <div class="route-meta"><div><span>預估時間</span><b>${esc(r.time)}</b></div><div><span>費用參考</span><b>${esc(r.fare)}</b></div></div>
+      <div class="route-meta">${r.time ? `<div><span>預估時間</span><b>${esc(r.time)}</b></div>` : ""}${r.fare ? `<div><span>費用參考</span><b>${esc(r.fare)}</b></div>` : ""}</div>
       <p>${esc(r.status)}。${esc(r.note)}</p><p><b>備選：</b>${esc(r.alternative)}</p>${ext(routeUrl(r.origin, r.destination), "Google Maps 路線")}</article>`).join("")}</div>
     ${callout("warning", "Uber／計程車以 App 當下總價為準，確認車型可坐四人並放得下行李。")}`;
 }

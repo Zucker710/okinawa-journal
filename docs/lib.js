@@ -63,6 +63,11 @@ export const cleanChecks = (v) => (isObject(v) ? Object.fromEntries(Object.entri
 export const cleanContacts = (v) => (Array.isArray(v) ? v.filter((c) => typeof c?.label === "string" && typeof c?.tel === "string") : []);
 export const cleanForecast = (v) => (Array.isArray(v?.days) && typeof v.fetched === "string" && !Number.isNaN(Date.parse(v.fetched)) ? v : null);
 
+export function untilStart(day, item, now) {
+  const minutes = Math.max(1, Math.ceil((at(day.date, item.start, item.tz) - now) / 60e3));
+  return minutes < 60 ? `還有 ${minutes} 分鐘` : `還有 ${Math.floor(minutes / 60)} 小時 ${minutes % 60} 分`;
+}
+
 export const isDone = (task, checks) => checks[task.id] ?? task.done;
 
 export function timeLeft(iso, now) {
