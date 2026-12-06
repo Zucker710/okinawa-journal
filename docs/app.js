@@ -66,6 +66,7 @@ const paintTickets = () => paint("#page-tickets", () => view.tickets(state.data,
 function applyFilter() {
   let shown = 0;
   $$(".food-card").forEach((c) => { c.hidden = !foodMatches(state.data.food[c.dataset.index], state.filter); if (!c.hidden) shown++; });
+  $$(".food-day").forEach((d) => { d.hidden = !d.querySelector(".food-card:not([hidden])"); });
   $$("[data-food-filter]").forEach((b) => {
     const [key, value] = b.dataset.foodFilter.split(":");
     const on = state.filter[key] === value;

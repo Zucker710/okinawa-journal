@@ -12,10 +12,18 @@ const section = (title, desc = "", aside = "") => `<div class="section-head"><di
 const accordion = (title, body) => `<details class="accordion"><summary>${esc(title)}</summary><div class="accordion-body">${body}</div></details>`;
 const CALLOUT = { info: "提醒", warning: "注意", critical: "重要" };
 const callout = (level, text, title = CALLOUT[level]) => `<div class="inline-note ${level}"><b>${esc(title)}</b>${esc(text)}</div>`;
+// The full note sits where it is acted on (that day's itinerary and live card);
+// the food and tickets pages only carry a one-line pointer to it.
+const BRIEF = new Set(["food", "tickets"]);
 export function callouts(data, where, checks) {
   return data.callouts.filter((c) => c.appears_on.includes(where)).map((c) => {
     const task = data.todo.find((t) => t.id === c.task);
     const done = task && isDone(task, checks);
+    if (BRIEF.has(where)) {
+      const day = data.days.find((d) => c.appears_on.includes("day" + d.day));
+      return `<div class="inline-note warning slim" data-callout="${esc(c.id)}"><b>${esc(c.title)}</b>
+        ${done ? pill("✓ 已完成", "done") : ""}${day ? `<button type="button" class="link-button" data-day="${day.day}">看 ${fmtDate(day.date)} 行程</button>` : ""}</div>`;
+    }
     return `<div class="inline-note ${c.severity}" data-callout="${esc(c.id)}"><b>${esc(c.title)}</b>${esc(c.body)}
       <div class="food-actions">${c.url ? ext(c.url, "App 點餐說明") : ""}${task ? (done ? pill("✓ 已完成", "done") : `<button type="button" class="link-button" data-done="${esc(task.id)}">下單後標記完成</button>`) : ""}</div></div>`;
   }).join("");
@@ -195,12 +203,25 @@ export function food(data) {
     `<details class="accordion"><summary>依日期、順路與否篩選</summary><div class="accordion-body">` +
     group("date", "依日期篩選", [["all", "不限日期"], ...dates.map((d) => [d, fmtDate(d)])]) +
     group("access", "依行程適配篩選", [["all", "不限"], ["fits", "順路"], ["detour", "需另外安排"]]) + `</div></details>` +
-    `<p class="small" id="food-count" aria-live="polite"></p>
-    <div class="food-grid">${data.food.map((s, n) => `<article class="food-card ${s.bucket === "kouri" ? "featured" : ""}" data-index="${n}">
-      <div class="food-card-header"><div><div class="food-type">${esc(s.category)}</div><h3${ja(s.name)}>${esc(s.name)}</h3><div class="food-area">${esc(s.area)}</div>${pill(s.badge || s.fit, s.badge ? "accent" : "")}</div>${foodIcon(s.icon, esc(s.category) + "插圖")}</div>
-      <p class="small"><b>營業：</b>${esc(s.hours)}</p>
-      <details><summary>店址與備註</summary><div class="food-detail-body"><p><b>地址：</b>${esc(s.address)}</p>${s.phone ? `<p><b>電話：</b><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>` : ""}<p>${esc(s.notes)}</p></div></details>
-      <div class="food-actions">${ext(mapUrl(s.address), "Google Maps")}${s.source ? ext(s.source, "參考來源") : ""}</div></article>`).join("")}</div>`;
+    `<p class="small" id="food-count" aria-live="polite"></p>` + dates.map((date) => foodDay(data, date)).join("");
+}
+
+function foodDay(data, date) {
+  const day = data.days.find((d) => d.date === date);
+  // data-index keeps pointing into data.food; on-the-way shops come first.
+  const rows = data.food.map((s, n) => [s, n]).filter(([s]) => s.date === date)
+    .sort(([x], [y]) => (x.access === "detour") - (y.access === "detour"));
+  return `<section class="food-day" data-food-day="${esc(date)}">` +
+    section(`${day ? `Day ${day.day}　` : ""}${fmtDate(date)}`, day ? esc(day.theme) : "", day ? `<button type="button" class="link-button" data-day="${day.day}">看行程</button>` : "") +
+    `<div class="food-grid">${rows.map(([s, n]) => foodCard(s, n)).join("")}</div></section>`;
+}
+
+function foodCard(s, n) {
+  return `<article class="food-card ${s.bucket === "kouri" ? "featured" : ""}" data-index="${n}">
+    <div class="food-card-header">${foodIcon(s.icon, esc(s.category) + "插圖")}
+      <div><div class="food-type">${esc(s.category)}</div><h3${ja(s.name)}>${esc(s.name)}</h3><div class="food-area">${esc(s.area)}</div>${pill(s.badge || s.fit, s.badge ? "accent" : "")}</div>
+      <a class="chip" href="${esc(mapUrl(s.address))}" target="_blank" rel="noopener" aria-label="地圖：${esc(s.name)}（另開新視窗）">地圖</a></div>
+    <details><summary>營業時間與店家資訊</summary><div class="food-detail-body"><p><b>營業：</b>${esc(s.hours)}</p><p><b>地址：</b>${esc(s.address)}</p>${s.phone ? `<p><b>電話：</b><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>` : ""}<p>${esc(s.notes)}</p>${s.source ? `<p>${ext(s.source, "參考來源")}</p>` : ""}</div></details></article>`;
 }
 
 /* ---------- Bookings ---------- */
@@ -213,7 +234,7 @@ function bookings(data, checks) {
       <div class="status-meta">${b.seats ? pill(b.seats + " 人") : ""}${b.paid ? pill("已付 " + money(b.paid.amount, b.paid.currency)) : ""}</div>
       ${b.cta ? `<div>${ext(b.cta.url, b.cta.label)}</div>` : ""}${placeActions(data, b.place)}</div></article>`).join("")}</div>` +
     section(`${fmtDate(data.days.find((d) => d.anchors)?.date ?? data.meta.start)} 巴士一日遊`) +
-    callout("critical", tour.cancellation, "取消期限") +
+    callout("warning", tour.cancellation, "取消期限") +
     accordion("集合與解散地點", `<p><b>${esc(tour.title)}</b></p><p><b>集合：</b>${esc(tour.meeting)}；${tour.meeting_time} 集合，${tour.departure_time} 出發。</p><p><b>解散：</b>約 ${tour.return_time} · ${esc(tour.return_place)}</p>
       <p><b>備選集合：</b></p>${paragraphs(tour.alt_meetings.map((m) => `${m.place}（${m.meeting_time} 集合／${m.departure_time} 出發）`))}
       <p><b>備選解散：</b>${esc(tour.alt_return.time)} ${esc(tour.alt_return.place)}。${esc(tour.alt_return.note)}</p>${paragraphs(tour.notes)}`) +
