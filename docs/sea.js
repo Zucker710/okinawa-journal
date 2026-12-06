@@ -353,7 +353,7 @@ function coverScene(t){
       p.s*(.7+p.d*.7),.15+p.d*.55,p.d<.5?1:0);
   }
   const ws=Math.min(r.width*.9,430), run=r.width+ws*1.5, wx=r.left+r.width+ws*.75-((t*17+ws*.75+r.width*.46)%run);
-  swim={x:wx,y:r.top+r.height*.28+Math.sin(t*.23)*10,scale:ws,t};
+  swim={x:wx,y:r.top+r.height*.31+Math.sin(t*.23)*10,scale:ws,t};
   for(const f of fish){
     const dir=f.g?1:-1, base=((t*(30+f.g*9)+f.g*260)%(r.width+360))-180, cx=r.left+(dir>0?base:r.width-base)+f.dx+Math.sin(t*1.3+f.j)*8;
     const cy=r.top+r.height*(f.g?.5:.72)+f.dy+Math.sin(t*2+f.j)*5;

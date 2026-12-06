@@ -28,6 +28,15 @@ function placeActions(data, id) {
   return `<div class="food-actions">${ext(mapUrl(p.query), "地圖")}<button type="button" class="link-button" data-driver="${esc(id)}">給司機看</button></div>`;
 }
 
+// The place line is only worth showing when it says something the title does not.
+const plain = (text) => String(text).replace(/[\s／/（）()「」・·＋+]/g, "").toLowerCase();
+const repeats = (title, name) => plain(title).includes(plain(name.replace(/（[^）]*）/g, ""))) || plain(name).includes(plain(title));
+function stopChips(data, id, title) {
+  const p = data.places[id];
+  if (!p || p.area) return "";
+  return `<a class="chip" href="${esc(mapUrl(p.query))}" target="_blank" rel="noopener" aria-label="地圖：${esc(title)}（另開新視窗）">地圖</a><button type="button" class="chip" data-driver="${esc(id)}" aria-label="給司機看：${esc(title)}">司機</button>`;
+}
+
 /* ---------- Home ---------- */
 export function home(data, now) {
   const before = tripPhase(data.meta, now).phase === "before";
@@ -132,6 +141,12 @@ export function weather(data, forecast) {
 }
 
 /* ---------- Itinerary ---------- */
+function stopMeta(data, day, item, index) {
+  const name = data.places[item.place]?.name;
+  const label = [name && !repeats(item.title, name) ? name : "", item.fee || ""].filter(Boolean).join(" · ");
+  const status = statusPill(item.status) + (item.next ? pill("下一站", "ocean") : "");
+  return (label ? `<div class="location-line">${esc(label)}</div>` : "") + (status ? `<div class="stop-status">${status}</div>` : "");
+}
 export function itinerary(data, number, now, checks, saved) {
   const day = data.days.find((d) => d.day === number) || data.days[0];
   const today = day.date === japanDate(now);
@@ -143,10 +158,10 @@ export function itinerary(data, number, now, checks, saved) {
     const leg = i.transit ? `<p class="transit"><b>前往方式：</b>${esc(i.transit)} ${from && to ? ext(routeUrl(from.query, to.query), "查路線") : ""}</p>` : "";
     return `<li class="timeline-item ${i.kind === "transport" ? "transport" : i.important ? "important" : ""}${i === upcoming ? " next" : ""}">
     <div class="timeline-time${i.start ? "" : " words"}">${esc(i.time)}</div><div class="timeline-rail" aria-hidden="true"><i class="timeline-dot"></i></div>
-    <div class="timeline-copy">${leg}<h3>${esc(i.title)}</h3>
-    <div class="location-line">${esc(data.places[i.place]?.name || "")}${i.fee ? " · " + esc(i.fee) : ""} ${statusPill(i.status)}${i === upcoming ? pill("下一站", "ocean") : ""}</div>
+    <div class="timeline-copy">${leg}<div class="stop-head"><h3>${esc(i.title)}</h3>${i.tz || i.place === day.items[index - 1]?.place ? "" : stopChips(data, i.place, i.title)}</div>
+    ${stopMeta(data, day, { ...i, next: i === upcoming }, index)}
     ${i.note ? `<p>${esc(i.note)}</p>` : ""}${i.detail ? `<details><summary>展開重要提醒</summary><p>${esc(i.detail)}</p></details>` : ""}
-    ${i.place === data.kouri.place ? callouts(data, "day" + day.day, checks) : ""}${i.tz || i.place === day.items[index - 1]?.place ? "" : placeActions(data, i.place)}</div></li>`;
+    ${i.place === data.kouri.place ? callouts(data, "day" + day.day, checks) : ""}</div></li>`;
   }).join("");
   const stops = day.items.filter((i) => !i.tz).map((i) => placeOf(i)?.query).filter((q, n, all) => q && q !== all[n - 1]);
   const whole = dayRoute(stops);
@@ -192,9 +207,11 @@ export function food(data) {
 function bookings(data, checks) {
   const { tour, kouri } = data;
   const shop = data.places[kouri.place];
-  return `<p class="small">訂單編號與 QR code 不放在網站上，請保存在個人裝置。</p><div class="status-list">${data.bookings.map((b) => `<article class="status-row"><div><h3>${esc(b.title)}</h3><p>${esc(b.note || "")}</p>
-      <div class="status-meta">${pill(fmtDate(b.date))}${b.time ? pill(b.time) : ""}${b.seats ? pill(b.seats + " 人") : ""}${b.paid ? pill("已付 " + money(b.paid.amount, b.paid.currency)) : ""}</div>
-      ${b.cta ? `<div>${ext(b.cta.url, b.cta.label)}</div>` : ""}${b.status === "booked" ? `<p class="micro">憑證請保存在個人裝置。</p>` : ""}${placeActions(data, b.place)}</div>${statusPill(b.status)}</article>`).join("")}</div>` +
+  return `<p class="small">依日期排列。訂單編號、QR code 與憑證不放在網站上，請保存在個人裝置。</p><div class="status-list">${[...data.bookings].sort((x, y) => `${x.date} ${x.time || "99"}`.localeCompare(`${y.date} ${y.time || "99"}`)).map((b) => `<article class="status-row ticket">
+      <div class="ticket-stub"><b class="ticket-date">${fmtDate(b.date)}</b>${b.time ? `<span class="ticket-time">${esc(b.time)}</span>` : ""}${statusPill(b.status)}</div>
+      <div class="ticket-body"><h3>${esc(b.title)}</h3><p>${esc(b.note || "")}</p>
+      <div class="status-meta">${b.seats ? pill(b.seats + " 人") : ""}${b.paid ? pill("已付 " + money(b.paid.amount, b.paid.currency)) : ""}</div>
+      ${b.cta ? `<div>${ext(b.cta.url, b.cta.label)}</div>` : ""}${placeActions(data, b.place)}</div></article>`).join("")}</div>` +
     section(`${fmtDate(data.days.find((d) => d.anchors)?.date ?? data.meta.start)} 巴士一日遊`) +
     callout("critical", tour.cancellation, "取消期限") +
     accordion("集合與解散地點", `<p><b>${esc(tour.title)}</b></p><p><b>集合：</b>${esc(tour.meeting)}；${tour.meeting_time} 集合，${tour.departure_time} 出發。</p><p><b>解散：</b>約 ${tour.return_time} · ${esc(tour.return_place)}</p>

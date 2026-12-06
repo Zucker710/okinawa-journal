@@ -518,15 +518,15 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 .sea-host{position:relative;isolation:isolate}
 #sea{position:absolute;top:0;left:-11px;width:calc(100% + 22px);height:100%;max-width:none;z-index:-1;pointer-events:none}
 .sea-stage{display:flex;flex-direction:column;margin:0 0 14px}
-.sea-stage.cover{height:min(66svh,560px);min-height:360px;cursor:pointer}
+.sea-stage.cover{height:min(42svh,430px);min-height:300px;cursor:pointer}
 .sea-stage.shisa{height:min(74svh,600px);min-height:400px;margin-top:34px}
 .sea-slot{flex:1;min-height:0}
-.sea-stage.cover .sea-slot{margin:44% 0 12%}
+.sea-stage.cover .sea-slot{margin:38% 0 9%}
 .sea-tools{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .sea-caption{margin:6px 0 4px;text-align:center;color:var(--text-2);font-size:var(--fs-sm)}
 .sea-caption b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--ink)}
 .no-sea .sea-stage{display:none}
-@media(min-width:821px){.sea-stage.cover .sea-slot{margin:210px 0 60px}}
+@media(min-width:821px){.sea-stage.cover .sea-slot{margin:190px 0 40px}}
 .spot-link{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .spot-link .card-title,.spot-link p{margin:0}
 .spot>div{min-width:0}
@@ -553,3 +553,22 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
   .timeline-heading{display:flex;gap:10px}
   .day-icon{width:84px;height:84px}
 }
+
+/* itinerary: map and driver card sit beside the stop name */
+.stop-head{display:flex;align-items:flex-start;gap:6px}
+.stop-head h3{flex:1;min-width:0;padding-top:1px}
+.chip{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-top:-8px;padding:0;border:1px solid var(--border-strong);border-radius:50%;background:var(--surface);color:var(--ocean-strong);font-size:var(--fs-xs);font-weight:750}
+.stop-status{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.timeline-item{padding-bottom:18px}
+/* tickets as stubs: date and status on top, torn line, details below */
+.status-row.ticket{display:block;padding:0;border-color:var(--border-strong)}
+.ticket-stub{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;background:var(--surface-2);border-radius:var(--r-md) var(--r-md) 0 0;border-bottom:2px dashed var(--border-strong)}
+.ticket-stub::before,.ticket-stub::after{content:"";position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:var(--paper);border:1px solid var(--border-strong)}
+.ticket-stub::before{left:-9px;clip-path:inset(0 0 0 50%)}
+.ticket-stub::after{right:-9px;clip-path:inset(0 50% 0 0)}
+.ticket-date{font-family:var(--serif);font-size:1.25rem;line-height:1.3}
+.ticket-time{font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.ticket-stub>.pill{order:2;margin-left:auto;background:var(--card)}
+.ticket-time{order:3;flex-basis:100%;margin-top:-4px}
+.ticket-stub>.pill.pending{background:var(--tint-coral)}
+.ticket-body{min-width:0;padding:14px 16px}
