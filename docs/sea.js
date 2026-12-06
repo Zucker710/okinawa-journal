@@ -205,7 +205,7 @@ function shisa(g){
 const WORDS="那霸首里古宇利萬座毛泡茶";
 function atlas(){
   const c=document.createElement("canvas");c.width=c.height=512;const g=c.getContext("2d");
-  g.font='600 48px "Noto Serif TC","Songti TC",serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle="#000";
+  g.font='48px "Huninn","Noto Sans TC",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle="#000";
   [...WORDS].forEach((ch,i)=>g.fillText(ch,(i%8)*64+32,((i/8)|0)*64+34));return c;
 }
 
@@ -288,7 +288,7 @@ function targets(spec){
   else{
     const icon=spec.startsWith("icon:"), h=icon?520:200, g=board(600,h);
     if(icon){g.save();g.translate(90,50);g.scale(17.5,17.5);g.lineWidth=2;g.lineCap=g.lineJoin="round";g.strokeStyle=grey(.95);g.stroke(new Path2D(ICON[spec.slice(5)]));g.restore()}
-    else{g.font=`900 ${Math.min(170,560/spec.length)}px "Noto Serif TC","Songti TC",serif`;g.textAlign="center";g.textBaseline="middle";
+    else{g.font=`${Math.min(170,560/spec.length)}px "Huninn","Noto Sans TC",sans-serif`;g.textAlign="center";g.textBaseline="middle";
       const f=g.createLinearGradient(80,180,520,20);f.addColorStop(0,grey(1));f.addColorStop(1,grey(.55));g.fillStyle=f;g.fillText(spec,300,h/2)}
     out=sample(g,MORPH);out.h=h;
   }
@@ -468,7 +468,7 @@ export function createSea({paused=false}={}){
 
   build();frame();wake();
   setTimeout(()=>targets("shisa"),2500);       /* prepared early so scrolling to it does not hitch */
-  document.fonts.load('900 100px "Noto Serif TC"',COVER.join("")+WORDS).then(()=>{made.clear();forget();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
+  document.fonts.load('100px "Huninn"',COVER.join("")+WORDS).then(()=>{made.clear();forget();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
   addEventListener("resize",redraw);
   /* the canvas scrolls with the page, so a paused picture only needs redrawing when it changes block */
   addEventListener("scroll",()=>{if(running)wake();else{const f=pickHost(page);if(f&&f.el!==host)redraw()}},{passive:true});
