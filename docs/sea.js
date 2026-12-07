@@ -290,7 +290,7 @@ function targets(spec){
     const icon=spec.startsWith("icon:"), h=icon?520:200, g=board(600,h);
     if(icon){g.save();g.translate(90,50);g.scale(17.5,17.5);g.lineWidth=2;g.lineCap=g.lineJoin="round";g.strokeStyle=grey(.95);g.stroke(new Path2D(ICON[spec.slice(5)]));g.restore()}
     else{g.font=`${Math.min(170,560/spec.length)}px "Huninn","Noto Sans TC",sans-serif`;g.textAlign="center";g.textBaseline="middle";
-      const f=g.createLinearGradient(80,180,520,20);f.addColorStop(0,grey(1));f.addColorStop(1,grey(.55));g.fillStyle=f;g.fillText(spec,300,h/2)}
+      const f=g.createLinearGradient(80,180,520,20);f.addColorStop(0,grey(.78));f.addColorStop(1,grey(.56));g.fillStyle=f;g.fillText(spec,300,h/2)}
     out=sample(g,MORPH);out.h=h;
   }
   out.sort(()=>R()-.5);made.set(spec,out);return out;

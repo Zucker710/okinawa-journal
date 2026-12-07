@@ -219,6 +219,25 @@ for (const selector of ["#page-food .food-card summary", "#page-food .chip"]) {
 }
 await night.close();
 
+// Transport lines by day, budget summary, stamp book.
+const extra = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const ex = await extra.newPage();
+await ex.route(/^https:/, (route) => route.abort());
+await ex.goto(BASE + "#transport");
+await ex.waitForSelector("#page-transport .route-card");
+assert.equal(await ex.locator("#page-transport .route-card").count(), 4, "four route lines");
+assert.equal(await ex.locator("#page-transport .section-head").count(), 4, "routes grouped by day");
+await ex.goto(BASE + "#budget");
+await ex.waitForSelector("#page-budget .budget-summary");
+assert.equal(await ex.locator("#page-budget .sum-row").count(), 3, "one summary row per currency");
+await ex.goto(BASE + "#tickets/spots");
+await ex.waitForSelector("#page-tickets .stamp-book");
+assert.match(await ex.locator(".stamp-count").innerText(), /0\s*／5/);
+await ex.locator("#page-tickets .spot-check").first().click();
+assert.match(await ex.locator(".stamp-count").innerText(), /1\s*／5/);
+assert.equal(await ex.locator(".stamp-slot.got").count(), 1, "one stamp inked");
+await extra.close();
+
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
 const page = await context.newPage();

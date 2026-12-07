@@ -542,7 +542,7 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 .sea-caption{margin:6px 0 4px;text-align:center;color:var(--text-2);font-size:var(--fs-sm)}
 .sea-caption b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--ink)}
 .no-sea .sea-stage{display:none}
-@media(min-width:821px) and (min-height:501px){.sea-stage.cover .sea-slot{margin:190px 0 40px}}
+@media(min-width:821px) and (min-height:501px){.sea-stage.cover{height:min(48svh,500px)}.sea-stage.cover .sea-slot{margin:calc(min(48svh,500px)*.4) 0 24px}}
 .spot-link{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .spot-link .card-title,.spot-link p{margin:0}
 .spot>div{min-width:0}
@@ -598,3 +598,59 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
   .sea-stage.shisa{height:78svh;min-height:240px}
   .hero{grid-template-columns:minmax(0,1fr) minmax(0,300px)}
 }
+
+/* Transport: each route is a short line between two stops */
+.route-line{display:grid;gap:0;margin:2px 0 6px}
+.route-stop{display:flex;align-items:center;gap:12px;min-width:0}
+.route-stop b{font-size:var(--fs-sm);line-height:1.5;overflow-wrap:anywhere}
+.route-stop i{flex:none;width:14px;height:14px;box-sizing:border-box;border:3px solid var(--coral);border-radius:50%;background:var(--card)}
+.route-leg{display:flex;gap:12px;align-items:center;margin-left:6px;padding:8px 0 8px 19px;border-left:3px dotted var(--ocean);min-width:0}
+.route-leg.taxi{border-left-style:dashed;border-left-color:var(--coral)}
+.route-leg .leg-icons{flex:none;display:flex;gap:4px;color:var(--ocean-strong)}
+.route-leg.taxi .leg-icons{color:var(--coral-strong)}
+.route-leg b{display:block;font-size:var(--fs-sm);line-height:1.5}
+.route-leg span{display:block;font-size:var(--fs-xs);color:var(--text-2);line-height:1.5;overflow-wrap:anywhere}
+.route-more{border-top:1px solid var(--border);margin-top:6px}
+.route-more summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--ocean);font-size:var(--fs-sm);font-weight:750}
+.route-more .inline-note{margin-top:0}
+.route-card .food-detail-body p{margin:7px 0}
+.route-grid{align-items:start}
+
+/* Budget summary */
+.budget-summary{display:grid;gap:16px;margin-bottom:6px}
+.budget-summary .card-title{margin:-8px 0 0}
+.sum-row{display:grid;gap:7px}
+.sum-head{display:flex;align-items:baseline;gap:10px}
+.sum-head b{font-family:var(--latin);font-size:1.0625rem;color:var(--coral-strong)}
+.sum-head span{font-size:var(--fs-xs);color:var(--text-2)}
+.sum-total{font-family:var(--latin);font-size:1.75rem;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+.sum-total small{margin-left:12px;font-family:var(--sans);font-size:var(--fs-sm);color:var(--text-2)}
+.sum-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--surface-2)}
+.sum-bar i,.sum-legend i{display:block}
+.sum-bar i.paid,.sum-legend i.paid{background:var(--ocean)}
+.sum-bar i.on_site,.sum-legend i.on_site{background:var(--coral)}
+.sum-bar i.unconfirmed,.sum-legend i.unconfirmed{background:var(--text-3)}
+.sum-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--fs-xs);color:var(--text-2)}
+.sum-legend span{display:inline-flex;align-items:center;gap:6px}
+.sum-legend i{width:10px;height:10px;border-radius:50%}
+
+/* Chiikawa spots: a stamp book */
+.stamp-book{background:var(--card);border:2px dashed var(--border-strong);border-radius:var(--r-lg);padding:18px 16px 14px;margin-bottom:16px}
+.stamp-book-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.stamp-book h2{font-family:var(--serif);font-size:1.25rem;line-height:1.35;margin:0}
+.stamp-count{font-family:var(--latin);font-size:2rem;line-height:1;color:var(--coral-strong)}
+.stamp-count small{font-size:1rem;color:var(--text-2)}
+.stamp-row{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 10px;padding:0}
+.stamp-slot{display:grid;justify-items:center;gap:4px;min-width:0}
+.stamp-slot small{color:var(--text-3)}
+.stamp-ring{display:grid;place-items:center;width:100%;max-width:68px;aspect-ratio:1;border:2px dashed var(--border-strong);border-radius:50%;background:var(--surface)}
+.stamp-ring .stamp-icon{width:76%;height:76%;opacity:.4;filter:grayscale(1)}
+.stamp-slot.got .stamp-ring{border:3px double var(--coral-strong);background:var(--tint-coral);transform:rotate(-7deg);box-shadow:0 0 0 3px var(--card),0 0 0 4px rgba(var(--coral-rgb),.45)}
+.stamp-slot.got:nth-child(even) .stamp-ring{transform:rotate(6deg)}
+.stamp-slot.got .stamp-icon{opacity:1;filter:none}
+.stamp-slot.got small{color:var(--coral-strong);font-weight:700}
+.spot-head{display:flex;align-items:center;gap:10px}
+.spot-head h3{margin:0}
+.spot-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral-strong);color:var(--on-coral);font-size:var(--fs-sm);font-weight:700}
+.spot.done .spot-no{background:var(--text-3)}
+@media(max-width:560px){.stamp-row{gap:5px}}

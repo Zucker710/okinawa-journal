@@ -32,6 +32,8 @@ errors += [f"private-looking file: {p.relative_to(ROOT)}" for p in ROOT.rglob("*
 if not errors:
     task_ids = {t["id"] for t in data["todo"]}
     errors += [f"callout {c['id']}: unknown task {c['task']}" for c in data["callouts"] if c.get("task") and c["task"] not in task_ids]
+    day_numbers = {d["day"] for d in data["days"]}
+    errors += [f"transport route {r['origin']}: unknown day {r['day']}" for r in data["transport"]["routes"] if r["day"] not in day_numbers]
 views = (ROOT / "docs/views.js").read_text(encoding="utf-8")
 errors += [f"views.js: hard-coded date {m}" for m in re.findall(r"\b1[12]/\d{1,2}\b|\b12\.1\d\b|2026 年", views)]
 

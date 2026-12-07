@@ -27,6 +27,7 @@
         "hours": { "$ref": "#/$defs/text" },
         "note": { "$ref": "#/$defs/text" },
         "query": { "$ref": "#/$defs/text" },
+        "icon": { "enum": ["bag","shisa","bowl","tea","plane"] },
         "sources": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label","url"],
           "properties": { "label": { "$ref": "#/$defs/text" }, "url": { "$ref": "#/$defs/url" } } } }
       } } },
@@ -53,7 +54,9 @@
         "cta": { "type": "object", "required": ["label","url"], "properties": { "url": { "$ref": "#/$defs/url" } } } } } },
     "expenses": { "type": "array", "items": { "type": "object", "required": ["title","category","amount","currency","status"], "additionalProperties": false,
       "properties": { "title": { "$ref": "#/$defs/text" }, "category": { "type": "string" }, "amount": { "type": "number", "minimum": 0 }, "currency": { "enum": ["TWD","JPY","USD"] }, "status": { "enum": ["paid","unconfirmed","on_site"] }, "note": { "type": "string" } } } },
-    "transport": { "type": "object", "required": ["principles","routes"] },
+    "transport": { "type": "object", "required": ["principles","routes"],
+      "properties": { "routes": { "type": "array", "items": { "type": "object", "required": ["origin","destination","mode","day","kind"],
+        "properties": { "day": { "type": "integer", "minimum": 1 }, "kind": { "enum": ["rail","taxi","mixed"] } } } } } },
     "food": { "type": "array", "items": { "type": "object", "required": ["name","area","bucket","address","hours","date","access"], "properties": { "date": { "$ref": "#/$defs/date" }, "access": { "enum": ["fits","detour"] }, "bucket": { "enum": ["naha","kouri","american","airport","others"] }, "source": { "$ref": "#/$defs/url" } } } },
     "prep": { "type": "object", "required": ["clothing","sections"] },
     "weather": { "type": "object", "required": ["latitude","longitude","normal"] },

@@ -761,7 +761,9 @@
     "note": "飯店距旭橋站步行約 4–7 分鐘；四人搭乘前確認行李與車型。",
     "alternative": "Uber／計程車：需依當下 App 報價及行李量評估。",
     "fare": "JPY 290（每人單程）；四人 JPY 1,160",
-    "tip": "四人 Yui Rail 合計 JPY 1,160；行李多時，先看 Uber App 總價再比較。"
+    "tip": "四人 Yui Rail 合計 JPY 1,160；行李多時，先看 Uber App 總價再比較。",
+    "day": 1,
+    "kind": "rail"
    },
    {
     "origin": "THE NEST NAHA",
@@ -770,7 +772,9 @@
     "time": "約 4 分鐘（估計）",
     "status": "估計值，依當日路況",
     "note": "第三天 08:35 集合、08:45 出發；請提前 10 分鐘抵達。",
-    "alternative": "步行路線與當日叫車狀況可再比較。"
+    "alternative": "步行路線與當日叫車狀況可再比較。",
+    "day": 3,
+    "kind": "taxi"
    },
    {
     "origin": "首里城周邊",
@@ -779,7 +783,9 @@
     "status": "歷史 App 報價，非固定車資",
     "note": "搭車前確認上車點、車型、行李空間及 App 即時報價。",
     "alternative": "391 路線巴士；班次及票價出發前再確認。",
-    "fare": "JPY 2,300–2,999（每車；曾查到的 Uber 估價）；每人約 JPY 575–750"
+    "fare": "JPY 2,300–2,999（每車；曾查到的 Uber 估價）；每人約 JPY 575–750",
+    "day": 2,
+    "kind": "taxi"
    },
    {
     "origin": "THE NEST NAHA",
@@ -787,7 +793,9 @@
     "mode": "Yui Rail 或 Uber／計程車",
     "status": "回程日路線，時間與費用出發前確認",
     "note": "目標 08:15–08:30 抵達機場。",
-    "alternative": "行李多時比較 Uber 總價。"
+    "alternative": "行李多時比較 Uber 總價。",
+    "day": 4,
+    "kind": "mixed"
    }
   ]
  },
@@ -1168,7 +1176,8 @@
      "label": "遊客紀錄",
      "url": "https://ameblo.jp/misa0091/entry-12981147253.html"
     }
-   ]
+   ],
+   "icon": "bag"
   },
   {
    "id": "parcoshop",
@@ -1185,7 +1194,8 @@
      "label": "沖繩店舖整理",
      "url": "https://okinawa-happy.com/chiikawa-limited-okinawa/"
     }
-   ]
+   ],
+   "icon": "shisa"
   },
   {
    "id": "restaurant",
@@ -1202,7 +1212,8 @@
      "label": "開幕報導",
      "url": "https://news.mynavi.jp/article/20260113-3957274/"
     }
-   ]
+   ],
+   "icon": "bowl"
   },
   {
    "id": "bukubuku",
@@ -1223,7 +1234,8 @@
      "label": "歩 店休日",
      "url": "https://www.makishi-public-market.jp/shop/81_sataandagiayumu/"
     }
-   ]
+   ],
+   "icon": "tea"
   },
   {
    "id": "airport",
@@ -1240,7 +1252,8 @@
      "label": "機場公告",
      "url": "https://www.naha-airport.co.jp/news/22093/"
     }
-   ]
+   ],
+   "icon": "plane"
   }
  ]
 }

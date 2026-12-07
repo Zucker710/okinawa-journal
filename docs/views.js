@@ -1,7 +1,7 @@
 // Page templates. Every dynamic value goes through esc().
 import { STATUS, PAYMENT, esc, money, fmtDate, fmtInstant, tripPhase, nowNext, untilStart, japanDate, isDone, timeLeft, mapUrl, routeUrl, dayRoute, tourInfo, cleanTour, japanClock } from "./lib.js";
 import { islandMap } from "./art.js";
-import { dayIcon, foodIcon } from "./icons.js";
+import { dayIcon, foodIcon, stampIcon } from "./icons.js";
 
 const pill = (text, kind = "") => `<span class="pill ${kind}">${esc(text)}</span>`;
 const statusPill = (s) => (s ? pill(`${STATUS[s][2]} ${STATUS[s][0]}`, STATUS[s][1]) : "");
@@ -184,14 +184,25 @@ export function itinerary(data, number, now, checks, saved) {
 }
 
 /* ---------- Transport ---------- */
+const LEG_ICON = {
+  rail: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4M15 21l-2-4"/><path d="M9 14h.01M15 14h.01"/></svg>`,
+  taxi: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16 1.500-6h11L19 16M4 16h16v3H4zM7 19v2M17 19v2M10 6h4"/><path d="M7.500 13h.01M16.500 13h.01"/></svg>`,
+};
+const legIcons = (kind) => (kind === "mixed" ? LEG_ICON.rail + LEG_ICON.taxi : LEG_ICON[kind]);
+const routeCard = (r) => `<article class="route-card"><div class="route-line">
+    <div class="route-stop"><i aria-hidden="true"></i><b>${esc(r.origin)}</b></div>
+    <div class="route-leg ${r.kind}"><span class="leg-icons">${legIcons(r.kind)}</span><div><b>${esc(r.mode)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}${r.fare ? `<span>${esc(r.fare)}</span>` : ""}</div></div>
+    <div class="route-stop"><i aria-hidden="true"></i><b>${esc(r.destination)}</b></div></div>
+  <details class="route-more"><summary>備註與備選</summary><div class="food-detail-body">${r.tip ? callout("info", r.tip, "決定前看一下") : ""}<p>${esc(r.status)}。${esc(r.note)}</p><p><b>備選：</b>${esc(r.alternative)}</p><p>${ext(routeUrl(r.origin, r.destination), "Google Maps 路線")}</p></div></details></article>`;
 export function transport(data) {
+  const days = [...new Set(data.transport.routes.map((r) => r.day))].sort((x, y) => x - y);
   return heading("GETTING AROUND", "交通資訊", "四人同行、不自駕。費用僅供參考，不是固定車資。") +
-    `<section class="card">${paragraphs(data.transport.principles)}</section>` + section("已整理的路線") +
-    `<div class="route-grid">${data.transport.routes.map((r) => `<article class="route-card"><div class="card-kicker">${esc(r.mode)}</div>
-      <div class="route-pair"><div class="route-point"><small>FROM</small><b>${esc(r.origin)}</b></div><div class="route-arrow">→</div><div class="route-point"><small>TO</small><b>${esc(r.destination)}</b></div></div>
-      <div class="route-meta">${r.time ? `<div><span>預估時間</span><b>${esc(r.time)}</b></div>` : ""}${r.fare ? `<div><span>費用參考</span><b>${esc(r.fare)}</b></div>` : ""}</div>
-      ${r.tip ? callout("info", r.tip, "決定前看一下") : ""}<p>${esc(r.status)}。${esc(r.note)}</p><p><b>備選：</b>${esc(r.alternative)}</p>${ext(routeUrl(r.origin, r.destination), "Google Maps 路線")}</article>`).join("")}</div>
-    ${callout("warning", "Uber／計程車以 App 當下總價為準，確認車型可坐四人並放得下行李。")}`;
+    `<section class="card">${paragraphs(data.transport.principles)}</section>` +
+    days.map((n) => {
+      const day = data.days.find((d) => d.day === n);
+      return section(`Day ${n}　${fmtDate(day.date)}`, esc(day.theme)) + `<div class="route-grid">${data.transport.routes.filter((r) => r.day === n).map(routeCard).join("")}</div>`;
+    }).join("") +
+    callout("warning", "Uber／計程車以 App 當下總價為準，確認車型可坐四人並放得下行李。");
 }
 
 /* ---------- Food ---------- */
@@ -247,15 +258,31 @@ function bookings(data, checks) {
 }
 
 /* ---------- Budget ---------- */
+const CURRENCIES = [["TWD", "新台幣"], ["JPY", "日圓"], ["USD", "美元"]];
+const SEGMENTS = [["paid", "已付款"], ["on_site", "現場支付"], ["unconfirmed", "尚未確認"]];
+function budgetSummary(data) {
+  const rows = CURRENCIES.map(([c, name]) => {
+    const list = data.expenses.filter((e) => e.currency === c);
+    if (!list.length) return "";
+    const total = list.reduce((sum, e) => sum + e.amount, 0);
+    const part = (status) => list.filter((e) => e.status === status).reduce((sum, e) => sum + e.amount, 0);
+    const parts = SEGMENTS.map(([status, label]) => ({ status, label, value: part(status) })).filter((x) => x.value > 0);
+    return `<div class="sum-row"><div class="sum-head"><b>${c}</b><span>${name}</span></div>
+      <div class="sum-total">${money(total, c)}<small>每人 ${money(total / data.meta.travelers, c)}</small></div>
+      <div class="sum-bar" role="img" aria-label="${parts.map((x) => `${x.label} ${money(x.value, c)}`).join("，")}">${parts.map((x) => `<i class="${x.status}" style="width:${(x.value / total) * 100}%"></i>`).join("")}</div>
+      <div class="sum-legend">${parts.map((x) => `<span><i class="${x.status}" aria-hidden="true"></i>${x.label} ${money(x.value, c)}</span>`).join("")}</div></div>`;
+  }).join("");
+  return `<section class="card budget-summary"><div class="card-kicker">AT A GLANCE</div><div class="card-title">旅費摘要</div>${rows}<p class="micro">不同幣別不換算、不混加；${data.meta.travelers} 人平分。</p></section>`;
+}
 export function budget(data) {
-  const groups = [["TWD", "新台幣"], ["JPY", "日圓"], ["USD", "美元"]].map(([c, name]) => {
+  const groups = CURRENCIES.map(([c, name]) => {
     const rows = data.expenses.filter((e) => e.currency === c);
     const total = rows.reduce((sum, e) => sum + e.amount, 0);
     return `<section class="currency-section"><div class="currency-heading"><h3>${c}</h3><span class="small">${name} · 不換算、不混加</span></div>
       ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}
       <div class="expense-total"><div><b>小計</b><small>${data.meta.travelers} 人平分，每人 ${money(total / data.meta.travelers, c)}</small></div><div class="expense-amount">${money(total, c)}</div></div></section>`;
   }).join("");
-  return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + groups + callout("info", "交通費尚未計入，參考值見「交通資訊」。");
+  return heading("TRIP EXPENSES", "旅費管理", "依原幣別分開列示。") + budgetSummary(data) + groups + callout("info", "交通費尚未計入，參考值見「交通資訊」。");
 }
 
 /* ---------- Shared: priorities and emergency contacts ---------- */
@@ -287,12 +314,16 @@ function checklist(data, checks, now) {
 }
 
 function spots(data, checks) {
-  const done = data.spots.filter((s) => checks["spot:" + s.id] === true).length;
-  return `<p class="small">已打卡 ${done}／${data.spots.length}。營業資訊是網路查到的，出發前再核對一次。</p><div class="status-list">${data.spots.map((s) => `<article class="status-row spot ${checks["spot:" + s.id] ? "done" : ""}"><div>
-      <h3>${esc(s.title)}</h3><div class="status-meta">${pill(fmtDate(s.date))}${pill(s.when)}</div>
+  const got = (s) => checks["spot:" + s.id] === true;
+  const done = data.spots.filter(got).length, total = data.spots.length;
+  const book = `<section class="stamp-book" aria-label="集章本"><div class="stamp-book-head"><div><div class="card-kicker">STAMP BOOK</div><h2>吉伊卡哇集章本</h2></div><b class="stamp-count" aria-label="已蓋 ${done}，共 ${total}">${done}<small>／${total}</small></b></div>
+    <ol class="stamp-row">${data.spots.map((s, n) => `<li class="stamp-slot ${got(s) ? "got" : ""}"><span class="stamp-ring">${stampIcon(s.icon, esc(s.title))}</span><small>${n + 1}</small></li>`).join("")}</ol>
+    <p class="small">${done === total ? "全部集滿了，這趟吉伊卡哇踩點完成！" : `還差 ${total - done} 個。逛完勾「蓋章」，章就會變彩色。`}營業資訊是網路查到的，出發前再核對一次。</p></section>`;
+  return book + `<div class="status-list">${data.spots.map((s, n) => `<article class="status-row spot ${got(s) ? "done" : ""}"><div>
+      <div class="spot-head"><span class="spot-no" aria-hidden="true">${n + 1}</span><h3>${esc(s.title)}</h3></div><div class="status-meta">${pill(fmtDate(s.date))}${pill(s.when)}</div>
       <p class="small" lang="ja">${esc(s.ja)}</p><p><b>位置：</b>${esc(s.where)}</p><p><b>營業：</b>${esc(s.hours)}</p><p>${esc(s.note)}</p>
       <div class="food-actions">${ext(mapUrl(s.query), "地圖")}${s.sources.map((x) => ext(x.url, x.label)).join("")}</div>
-      <label class="spot-check"><input type="checkbox" data-task="spot:${esc(s.id)}" ${checks["spot:" + s.id] ? "checked" : ""}> 去過了</label></div></article>`).join("")}</div>`;
+      <label class="spot-check"><input type="checkbox" data-task="spot:${esc(s.id)}" ${got(s) ? "checked" : ""}> 蓋章（去過了）</label></div></article>`).join("")}</div>`;
 }
 
 /* ---------- Tickets and checklist ---------- */

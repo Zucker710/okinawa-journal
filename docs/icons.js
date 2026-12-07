@@ -38,8 +38,18 @@ const FOODS = {
   salt: `<path class="f-sky s-ink" d="M18 20h28l6 10v24q0 6-6 6H18q-6 0-6-6V30Z"/><path class="f-coral s-ink" d="M17 10h30v10H17Z"/><path class="f-card s-ink" d="M18 33h28v18H18Z"/><path class="s-ocean" d="M21 45q4-4 8 0t8 0 6 0"/><path class="f-ocean" d="M32 36l2 3-2 3-2-3Z"/><g class="f-card s-ink"><path d="M52 52l5-4 4 5-4 5Z"/><path d="M3 55l4-3 4 4-4 4Z"/></g><path class="s-card" d="M17 28v-1M17 53v1"/>`,
 };
 
+// Stamp-book emblems for the Chiikawa spots: our own simple pictures, 64 × 64.
+const STAMPS = {
+  bag: `<path class="f-coral s-ink" d="M14 24h36l3 32H11Z"/><path class="s-ink" d="M23 24v-4a9 9 0 0 1 18 0v4"/><path class="f-sun s-ink" d="m32 33 2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9Z"/>`,
+  shisa: `<circle class="f-coral s-ink" cx="32" cy="32" r="23"/><g class="f-sun s-ink"><circle cx="32" cy="10" r="5"/><circle cx="48" cy="16" r="5"/><circle cx="54" cy="32" r="5"/><circle cx="48" cy="48" r="5"/><circle cx="32" cy="54" r="5"/><circle cx="16" cy="48" r="5"/><circle cx="10" cy="32" r="5"/><circle cx="16" cy="16" r="5"/></g><circle class="f-card s-ink" cx="32" cy="33" r="15"/><circle class="f-ink" cx="26" cy="30" r="2.200"/><circle class="f-ink" cx="38" cy="30" r="2.200"/><ellipse class="f-ink" cx="32" cy="36" rx="3.200" ry="2.200"/><path class="s-ink" d="M25 41q7 6 14 0"/>`,
+  bowl: `<path class="f-card s-ink" d="M8 30h48c-1 15-10 25-24 25S9 45 8 30Z"/><ellipse class="f-crust s-ink" cx="32" cy="30" rx="24" ry="8"/><path class="s-sun" d="M16 30q5-4 10 0t10 0 8 0"/>${steam(24, 22)}${steam(38, 20)}`,
+  tea: `<path class="f-sky s-ink" d="M18 22h28l-4 34H22Z"/><path class="f-card s-ink" d="M16 17h32v6H16Z"/><path class="s-ink" d="m36 17 6-11"/><g class="f-ink"><circle cx="27" cy="51" r="2.800"/><circle cx="34" cy="52" r="2.800"/><circle cx="40" cy="50" r="2.800"/><circle cx="31" cy="46" r="2.800"/><circle cx="37" cy="45" r="2.800"/></g><path class="s-ocean" d="M23 33q5-3 9 0t9 0"/>`,
+  plane: `${plane("translate(32 34) rotate(-28) scale(1.5)")}<path class="s-ocean" d="M8 50q8-4 14 0t14 0 14 0"/>`,
+};
+
 const svg = (kind, box, body, label) => `<svg class="art ${kind}" viewBox="0 0 ${box} ${box}" role="img" aria-label="${label}">${body}</svg>`;
 export const dayIcon = (key, label) => (DAYS[key]
   ? svg("day-icon", 100, `<defs><clipPath id="day-clip"><circle cx="50" cy="50" r="47"/></clipPath></defs><g clip-path="url(#day-clip)">${DAYS[key]}</g><circle class="s-ink" cx="50" cy="50" r="47"/><circle class="s-card" cx="50" cy="50" r="43.500" stroke-dasharray="3 4"/>`, label)
   : "");
 export const foodIcon = (key, label) => (FOODS[key] ? svg("food-icon", 64, FOODS[key], label) : "");
+export const stampIcon = (key, label) => (STAMPS[key] ? svg("stamp-icon", 64, STAMPS[key], label) : "");
