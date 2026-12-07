@@ -35,9 +35,10 @@ if not errors:
 views = (ROOT / "docs/views.js").read_text(encoding="utf-8")
 errors += [f"views.js: hard-coded date {m}" for m in re.findall(r"\b1[12]/\d{1,2}\b|\b12\.1\d\b|2026 年", views)]
 
-# Design tokens: raw hex colours belong in the first :root block only.
+# Design tokens: raw hex colours belong in :root token blocks only (light, and the dark overrides).
 css = (ROOT / "docs/app.css").read_text(encoding="utf-8")
-errors += [f"app.css: hex colour outside :root: {c}" for c in re.findall(r"#[0-9a-fA-F]{3,8}(?=[;,)\s}!])", css[css.index("}") + 1:])]
+outside = re.sub(r"(?:@media[^{]*\{\s*)?:root[^{}]*\{[^{}]*\}(?:\s*\})?|@font-face\{[^}]*\}", "", css)
+errors += [f"app.css: hex colour outside :root: {c}" for c in re.findall(r"#[0-9a-fA-F]{3,8}(?=[;,)\s}!])", outside)]
 
 print("\n".join(errors) if errors else "OK: trip.json is valid")
 sys.exit(1 if errors else 0)

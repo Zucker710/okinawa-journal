@@ -1,8 +1,8 @@
 // Network first with a timeout, so weak signal falls back to the saved copy.
 // The "oj2-" prefix keeps the older site on the same origin from deleting this cache.
-const CACHE = "oj2-v13";
+const CACHE = "oj2-v14";
 const TIMEOUT_MS = 3000;
-const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./views.js", "./lib.js", "./art.js", "./icons.js", "./sea.js", "./data/trip.json", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./views.js", "./lib.js", "./art.js", "./icons.js", "./sea.js", "./data/trip.json", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./fonts/huninn-subset.woff"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
