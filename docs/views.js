@@ -47,7 +47,10 @@ function stopChips(data, id, title) {
 
 /* ---------- Home ---------- */
 export function home(data, now) {
-  const before = tripPhase(data.meta, now).phase === "before";
+  const phase = tripPhase(data.meta, now);
+  const before = phase.phase === "before";
+  // Flights matter most on arrival and departure day, so the box opens itself then.
+  const open = phase.phase === "during" && [data.meta.start, data.meta.end].includes(phase.today);
   const { outbound, return: back, airline } = data.flights;
   const hotel = data.places[data.hotel.place];
   const flight = (f, label) => `<div class="small">${label} · ${fmtDate(f.date)} · ${esc(f.flight_number)}</div>
@@ -66,11 +69,10 @@ export function home(data, now) {
       <div class="hero-visual">${islandMap()}</div></section>`;
   return heading("THE JOURNEY AT A GLANCE", "沖繩四日・海島旅行手冊", `${data.meta.travelers} 人同行｜${fmtDate(data.meta.start)}–${fmtDate(data.meta.end)}｜不自駕`) +
     (before ? stage("cover", "墨點海洋：鯨鯊與海龜", tools) + live + spots + weatherBlock + cover : live + spots + weatherBlock + cover) +
-    section("航班與住宿") +
-    `<div class="grid"><section class="card span-7"><div class="card-title">✈ ${esc(airline)}</div>${flight(outbound, "去程")}<div class="rule"></div>${flight(back, "回程")}<p class="micro">起降時間均為當地時間。</p></section>
+    `<details class="accordion trip-info"${open ? " open" : ""}><summary><span>航班與住宿<small>${fmtDate(outbound.date)} ${esc(outbound.departure_local)} ${outbound.from}→${outbound.to}　${fmtDate(back.date)} ${esc(back.departure_local)} ${back.from}→${back.to}　${esc(hotel.name)}</small></span></summary><div class="accordion-body"><div class="grid"><section class="card span-7"><div class="card-title">✈ ${esc(airline)}</div>${flight(outbound, "去程")}<div class="rule"></div>${flight(back, "回程")}<p class="micro">起降時間均為當地時間。</p></section>
       <section class="card span-5"><div class="card-kicker">ACCOMMODATION</div><div class="hotel-name">${esc(hotel.name)}</div>
       <p class="small">${fmtDate(data.hotel.check_in)} 入住至 ${fmtDate(data.hotel.check_out)} 退房 · ${esc(data.hotel.station_walk)}</p>
-      <p class="small" lang="ja">${esc(hotel.address)}</p>${placeActions(data, data.hotel.place)}</section></div>` +
+      <p class="small" lang="ja">${esc(hotel.address)}</p>${placeActions(data, data.hotel.place)}</section></div></div></details>` +
     section("四日行程速覽") +
     `<div class="overview-days">${data.days.map((d) => `<article class="day-preview"><button type="button" data-day="${d.day}"><span class="day-no">DAY 0${d.day}</span><div class="day-date">${fmtDate(d.date)}</div><b>${esc(d.theme)}</b></button></article>`).join("")}</div>` + guardian;
 }

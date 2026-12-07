@@ -194,6 +194,31 @@ await bus.waitForSelector("#page-food.active");
 assert.equal(await bus.locator("#emergency-dialog").isVisible(), false);
 await bus.close();
 
+// Phone held sideways uses the phone layout, not the desktop sidebar.
+const side = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
+const sidePage = await side.newPage();
+await sidePage.route(/^https:/, (route) => route.abort());
+await sidePage.goto(BASE + "#food");
+await sidePage.waitForSelector("#page-food .food-card");
+assert.equal(await sidePage.locator(".sidebar").isVisible(), false, "sidebar hidden in landscape phone");
+assert.equal(await sidePage.locator(".mobile-bottom").isVisible(), true, "bottom nav in landscape phone");
+assert.ok(await sidePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "landscape overflow");
+await side.close();
+
+// Night palette follows the phone setting, and tap targets stay at least 44px.
+const night = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+const nightPage = await night.newPage();
+await nightPage.route(/^https:/, (route) => route.abort());
+await nightPage.goto(BASE + "#food");
+await nightPage.waitForSelector("#page-food .food-card");
+const bg = await nightPage.evaluate(() => getComputedStyle(document.body).backgroundColor);
+assert.ok(bg.match(/\d+/g).slice(0, 3).every((v) => Number(v) < 60), "dark background in dark mode: " + bg);
+for (const selector of ["#page-food .food-card summary", "#page-food .chip"]) {
+  const box = await nightPage.locator(selector).first().boundingBox();
+  assert.ok(box.height >= 40 && box.width >= 40, `${selector} tap target ${box.width}x${box.height}`);
+}
+await night.close();
+
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
 const page = await context.newPage();

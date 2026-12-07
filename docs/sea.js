@@ -212,11 +212,12 @@ function atlas(){
 /* ---- WebGL: every mark is one point ---- */
 const VS=`attribute vec2 p;attribute vec4 s;uniform vec2 res;varying vec4 v;
 void main(){gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0,1);gl_PointSize=s.x;v=s;}`;
-const FS=`precision mediump float;uniform sampler2D tex;varying vec4 v;
+const FS=`precision mediump float;uniform sampler2D tex;uniform float night;varying vec4 v;
 void main(){float a=v.y;
  if(v.z>=0.){float i=v.z;vec2 cell=vec2(mod(i,8.),floor(i/8.));a*=texture2D(tex,(cell+gl_PointCoord)/8.).a;}
  else a*=1.-smoothstep(.32,.5,length(gl_PointCoord-.5));
  vec3 ink=mix(vec3(.078,.145,.227),vec3(.141,.396,.451),v.w);if(v.w>1.5)ink=vec3(.78,.27,.17);
+ if(night>.5){ink=mix(vec3(.80,.90,.93),vec3(.45,.76,.82),v.w);if(v.w>1.5)ink=vec3(.94,.55,.46);}
  gl_FragColor=vec4(ink*a,a);}`;
 const MAX=44000, buf=new Float32Array(MAX*6);let n=0;
 function dot(x,y,size,alpha,tint=0,glyph=-1){
@@ -266,9 +267,9 @@ function use(p,buffer,sizes){
   sizes.forEach((size,i)=>{if(p.at[i]>=0){gl.enableVertexAttribArray(p.at[i]);gl.vertexAttribPointer(p.at[i],size,gl.FLOAT,false,stride,offset)}offset+=size*4});
 }
 function setup(shark){
-  ink=program(VS,["p","s"],["res"]);
+  ink=program(VS,["p","s"],["res","night"]);
   ink.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ink.buffer);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
-  whale=program(SHARK_VS,["pos","nor","info","sz"],["res","center","scale","t","dpr","finger"]);
+  whale=program(SHARK_VS,["pos","nor","info","sz"],["res","center","scale","t","dpr","finger","night"]);
   const data=new Float32Array(shark.length*11);
   shark.forEach((p,i)=>data.set([p.x,p.y,p.z,p.nx,p.ny,p.nz,p.s,p.d,p.part,p.j,p.sz],i*11));
   whale.count=shark.length;whale.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,whale.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -352,8 +353,8 @@ function coverScene(t){
     nudge(tx+(600-x)*tk,ty+(y-260)*tk,   /* mirrored: head leads to the right */
       p.s*(.7+p.d*.7),.15+p.d*.55,p.d<.5?1:0);
   }
-  const ws=Math.min(r.width*.9,430), run=r.width+ws*1.5, wx=r.left+r.width+ws*.75-((t*17+ws*.75+r.width*.46)%run);
-  swim={x:wx,y:r.top+r.height*.31+Math.sin(t*.23)*10,scale:ws,t};
+  const ws=Math.min(r.width*.9,380), run=r.width+ws*1.5, wx=r.left+r.width+ws*.75-((t*17+ws*.75+r.width*.46)%run);
+  swim={x:wx,y:r.top+r.height*.27+Math.sin(t*.23)*10,scale:ws,t};
   for(const f of fish){
     const dir=f.g?1:-1, base=((t*(30+f.g*9)+f.g*260)%(r.width+360))-180, cx=r.left+(dir>0?base:r.width-base)+f.dx+Math.sin(t*1.3+f.j)*8;
     const cy=r.top+r.height*(f.g?.5:.72)+f.dy+Math.sin(t*2+f.j)*5;
@@ -406,6 +407,7 @@ export function createSea({paused=false}={}){
   gl=canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true});
   if(!gl)return null;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const dark=matchMedia("(prefers-color-scheme: dark)");let night=dark.matches?1:0;
   let running=!paused&&!reduced.matches, clock=6, last=0, frameId=0, queued=false, dead=false;
   let page="home", host=null, shapeIndex=0, iconUntil=0, cost=0;
 
@@ -442,10 +444,10 @@ export function createSea({paused=false}={}){
     if(swim){
       use(whale,whale.buffer,[3,3,4,1]);
       gl.uniform2f(whale.u.res,W,H);gl.uniform2f(whale.u.center,swim.x,swim.y);gl.uniform1f(whale.u.scale,swim.scale);
-      gl.uniform1f(whale.u.t,swim.t);gl.uniform1f(whale.u.dpr,DPR);gl.uniform3f(whale.u.finger,finger.x,finger.y,finger.power);
+      gl.uniform1f(whale.u.t,swim.t);gl.uniform1f(whale.u.dpr,DPR);gl.uniform3f(whale.u.finger,finger.x,finger.y,finger.power);gl.uniform1f(whale.u.night,night);
       gl.drawArrays(gl.POINTS,0,whale.count);
     }
-    use(ink,ink.buffer,[2,4]);gl.uniform2f(ink.u.res,W,H);
+    use(ink,ink.buffer,[2,4]);gl.uniform2f(ink.u.res,W,H);gl.uniform1f(ink.u.night,night);
     gl.bufferSubData(gl.ARRAY_BUFFER,0,buf.subarray(0,n*6));gl.drawArrays(gl.POINTS,0,n);
     finger.x=pointer.x;finger.y=pointer.y;
   }
@@ -469,6 +471,7 @@ export function createSea({paused=false}={}){
   build();frame();wake();
   setTimeout(()=>targets("shisa"),2500);       /* prepared early so scrolling to it does not hitch */
   document.fonts.load('100px "Huninn"',COVER.join("")+WORDS).then(()=>{made.clear();forget();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
+  dark.addEventListener("change",()=>{night=dark.matches?1:0;redraw()});
   addEventListener("resize",redraw);
   /* the canvas scrolls with the page, so a paused picture only needs redrawing when it changes block */
   addEventListener("scroll",()=>{if(running)wake();else{const f=pickHost(page);if(f&&f.el!==host)redraw()}},{passive:true});
