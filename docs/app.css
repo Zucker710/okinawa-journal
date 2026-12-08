@@ -245,7 +245,7 @@ img,svg{max-width:100%}
 .booking-kv b{display:block;font-size:var(--fs-sm);margin-top:3px}
 .currency-section{margin-top:22px}
 .currency-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:10px}
-.currency-heading h3{font-family:var(--latin);font-size:1.5625rem;margin:0;color:var(--coral-strong)}
+.currency-heading h2{font-family:var(--latin);font-size:1.5625rem;margin:0;color:var(--coral-strong)}
 .expense-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
 .expense-row:last-child{border:0}
 .expense-row b{font-size:var(--fs-sm);display:block}
@@ -662,3 +662,16 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 :root[data-theme="dark"] .theme-sun{opacity:0;transform:rotate(80deg) scale(.4)}
 :root[data-theme="dark"] .theme-moon{opacity:1;transform:none}
 .theme-fade,.theme-fade *,.theme-fade *::before,.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+
+/* Press feedback and follow-system link */
+.outline-button,.primary-button,.soft-button,.filter-button,.link-button,.sos-button,.chip,.day-switch,.nav-link,.day-preview,.mobile-bottom button,.more-grid button,.theme-auto{transition:transform .12s ease,background-color .18s,border-color .18s,color .18s}
+.outline-button:active,.primary-button:active,.soft-button:active,.filter-button:active,.link-button:active,.sos-button:active,.chip:active,.day-switch:active,.nav-link:active,.day-preview:active,.mobile-bottom button:active,.more-grid button:active{transform:scale(.96)}
+.timeline-copy summary:active,.food-card summary:active,.route-more summary:active,.accordion summary:active{opacity:.65}
+.theme-auto{display:block;margin-top:6px;padding:0;min-height:44px;text-align:left}
+.more-sheet .theme-auto{margin:10px auto 0;text-align:center}
+.theme-auto[hidden]{display:none}
+/* Single-weight Huninn: skip the synthetic bold on tiny letter-spaced labels, where it smears */
+.eyebrow,.card-kicker,.side-label,.task-group-title,.food-type{font-synthesis-weight:none}
+@media(prefers-reduced-motion:reduce){
+  .outline-button:active,.primary-button:active,.soft-button:active,.filter-button:active,.link-button:active,.sos-button:active,.chip:active,.day-switch:active,.nav-link:active,.day-preview:active,.mobile-bottom button:active,.more-grid button:active{transform:none}
+}

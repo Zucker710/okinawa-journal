@@ -257,6 +257,15 @@ await th.waitForSelector(".mobile-header [data-theme-toggle]");
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "dark", "choice kept after reload");
 await th.locator(".mobile-header [data-theme-toggle]").click();
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
+// Back to "follow the phone": forget the saved choice, hide the reset link.
+assert.equal(await th.evaluate(() => document.querySelector("[data-theme-auto]").hidden), false, "reset link shown once a choice is saved");
+await th.evaluate(() => document.querySelector("[data-theme-auto]").click());
+assert.equal(await th.evaluate(() => localStorage.getItem("oj2-theme")), null, "saved choice cleared");
+assert.equal(await th.evaluate(() => document.querySelector("[data-theme-auto]").hidden), true, "reset link hidden again");
+// Budget page heading levels must not skip (h1 -> h2).
+await th.goto(BASE + "#budget");
+await th.waitForSelector("#page-budget.active h1");
+assert.equal(await th.locator("#page-budget .currency-heading h3").count(), 0, "no h3 straight after h1");
 await themeCtx.close();
 
 // Offline: the service worker must serve the whole journal.

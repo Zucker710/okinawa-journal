@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B4A72",
+  "background_color": "#F4F4EF",
   "theme_color": "#F4F4EF",
   "description": "四人同行的沖繩四日旅行管理手冊。",
   "icons": [

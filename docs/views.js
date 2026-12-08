@@ -278,7 +278,7 @@ export function budget(data) {
   const groups = CURRENCIES.map(([c, name]) => {
     const rows = data.expenses.filter((e) => e.currency === c);
     const total = rows.reduce((sum, e) => sum + e.amount, 0);
-    return `<section class="currency-section"><div class="currency-heading"><h3>${c}</h3><span class="small">${name} · 不換算、不混加</span></div>
+    return `<section class="currency-section"><div class="currency-heading"><h2>${c}</h2><span class="small">${name} · 不換算、不混加</span></div>
       ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}
       <div class="expense-total"><div><b>小計</b><small>${data.meta.travelers} 人平分，每人 ${money(total / data.meta.travelers, c)}</small></div><div class="expense-amount">${money(total, c)}</div></div></section>`;
   }).join("");
