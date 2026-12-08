@@ -18,18 +18,16 @@
   --status-warn-bg:var(--tint-coral);--status-warn-fg:var(--coral-strong);
   --rail:244px;--bar:74px;
 }
-/* Night: the same tokens in a deep-sea palette, chosen by the phone's own setting */
-@media(prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --paper:#0E1A25;--paper-2:#132431;--card:#172736;--on-ink:#0E1A25;--on-coral:#0E1A25;
-    --surface:#1D3040;--surface-2:#243A4C;--tint-coral:#38272B;--line:#2B4152;
-    --ink:#E8F0F2;--ink-2:#BCCDD4;--text-2:#A5B8C1;--text-3:#8FA3AD;
-    --ocean:#72C3D1;--ocean-strong:#93D6E1;--coral:#F08A72;--coral-strong:#FF9E88;--success:#8FCFA4;
-    --ink-rgb:232,240,242;--ocean-rgb:114,195,209;--coral-rgb:240,138,114;--shadow-rgb:0,0,0;
-    --reef:#1B3A47;--sand:#3A4740;--leaf:#6F9C75;--imo:#A98BB3;--sun:#E6BC62;--hibiscus:#EE8576;--sky:#1D3B4B;--dusk:#6D93B3;--crust:#D9A45B;--pork:#E39A8B;--whale:#6EA5BB;--whale-dark:#4C7B94;
-    --card-rgb:23,39,54;--paper-rgb:14,26,37;
-  }
+/* Night: the same tokens in a deep-sea palette. <html data-theme> is set by theme.js (saved choice, else the phone's setting) */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E1A25;--paper-2:#132431;--card:#172736;--on-ink:#0E1A25;--on-coral:#0E1A25;
+  --surface:#1D3040;--surface-2:#243A4C;--tint-coral:#38272B;--line:#2B4152;
+  --ink:#E8F0F2;--ink-2:#BCCDD4;--text-2:#A5B8C1;--text-3:#8FA3AD;
+  --ocean:#72C3D1;--ocean-strong:#93D6E1;--coral:#F08A72;--coral-strong:#FF9E88;--success:#8FCFA4;
+  --ink-rgb:232,240,242;--ocean-rgb:114,195,209;--coral-rgb:240,138,114;--shadow-rgb:0,0,0;
+  --reef:#1B3A47;--sand:#3A4740;--leaf:#6F9C75;--imo:#A98BB3;--sun:#E6BC62;--hibiscus:#EE8576;--sky:#1D3B4B;--dusk:#6D93B3;--crust:#D9A45B;--pork:#E39A8B;--whale:#6EA5BB;--whale-dark:#4C7B94;
+  --card-rgb:23,39,54;--paper-rgb:14,26,37;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -654,3 +652,13 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 .spot-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral-strong);color:var(--on-coral);font-size:var(--fs-sm);font-weight:700}
 .spot.done .spot-no{background:var(--text-3)}
 @media(max-width:560px){.stamp-row{gap:5px}}
+
+/* Theme switch: sun and moon trade places */
+.theme-toggle{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--ink);overflow:hidden;transition:background-color .2s,border-color .2s,transform .15s}
+.theme-toggle:hover{border-color:var(--ocean);background:var(--surface-2)}
+.theme-toggle:active{transform:scale(.92)}
+.theme-toggle .ui-icon{grid-area:1/1;width:22px;height:22px;transition:transform .5s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.theme-moon{opacity:0;transform:rotate(-80deg) scale(.4)}
+:root[data-theme="dark"] .theme-sun{opacity:0;transform:rotate(80deg) scale(.4)}
+:root[data-theme="dark"] .theme-moon{opacity:1;transform:none}
+.theme-fade,.theme-fade *,.theme-fade *::before,.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}

@@ -238,6 +238,27 @@ assert.match(await ex.locator(".stamp-count").innerText(), /1\s*／5/);
 assert.equal(await ex.locator(".stamp-slot.got").count(), 1, "one stamp inked");
 await extra.close();
 
+// Theme switch: toggles, is remembered across reloads, and starts from the phone's setting.
+const themeCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light" });
+const th = await themeCtx.newPage();
+await th.route(/^https:/, (route) => route.abort());
+await th.goto(BASE + "#home");
+await th.waitForSelector(".mobile-header [data-theme-toggle]");
+assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
+const toggleBox = await th.locator(".mobile-header [data-theme-toggle]").boundingBox();
+assert.ok(toggleBox.width >= 44 && toggleBox.height >= 44, "theme button tap target");
+await th.locator(".mobile-header [data-theme-toggle]").click();
+assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "dark");
+assert.equal(await th.locator(".mobile-header [data-theme-toggle]").getAttribute("aria-pressed"), "true");
+await th.waitForTimeout(600); // the colour fade runs 0.4s
+assert.ok((await th.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).slice(0, 3).every((v) => Number(v) < 60), "dark body after toggle");
+await th.reload();
+await th.waitForSelector(".mobile-header [data-theme-toggle]");
+assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "dark", "choice kept after reload");
+await th.locator(".mobile-header [data-theme-toggle]").click();
+assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
+await themeCtx.close();
+
 // Offline: the service worker must serve the whole journal.
 const context = await browser.newContext();
 const page = await context.newPage();

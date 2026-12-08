@@ -407,7 +407,7 @@ export function createSea({paused=false}={}){
   gl=canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true});
   if(!gl)return null;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const dark=matchMedia("(prefers-color-scheme: dark)");let night=dark.matches?1:0;
+  let night=document.documentElement.dataset.theme==="dark"?1:0;
   let running=!paused&&!reduced.matches, clock=6, last=0, frameId=0, queued=false, dead=false;
   let page="home", host=null, shapeIndex=0, iconUntil=0, cost=0;
 
@@ -471,7 +471,7 @@ export function createSea({paused=false}={}){
   build();frame();wake();
   setTimeout(()=>targets("shisa"),2500);       /* prepared early so scrolling to it does not hitch */
   document.fonts.load('100px "Huninn"',COVER.join("")+WORDS).then(()=>{made.clear();forget();gl.bindTexture(gl.TEXTURE_2D,words_texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas());redraw()}).catch(()=>{});
-  dark.addEventListener("change",()=>{night=dark.matches?1:0;redraw()});
+  document.addEventListener("themechange",(e)=>{night=e.detail==="dark"?1:0;redraw()});
   addEventListener("resize",redraw);
   /* the canvas scrolls with the page, so a paused picture only needs redrawing when it changes block */
   addEventListener("scroll",()=>{if(running)wake();else{const f=pickHost(page);if(f&&f.el!==host)redraw()}},{passive:true});

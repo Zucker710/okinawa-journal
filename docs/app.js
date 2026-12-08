@@ -1,5 +1,6 @@
 // State, routing and events. Templates live in views.js, pure logic in lib.js.
 import * as view from "./views.js";
+import { initTheme } from "./theme.js";
 import { esc, cleanChecks, cleanContacts, cleanForecast, nowNext, foodMatches, isDone, tourInfo, cleanTour, tourStep, japanDate, japanInstant } from "./lib.js";
 
 const PAGES = { home: ["HOME", "旅行總覽"], itinerary: ["ITINERARY", "四日行程"], transport: ["TRANSPORT", "交通資訊"], food: ["FOOD", "美食地圖"], tickets: ["TICKETS", "票券與待辦"], budget: ["BUDGET", "旅費管理"], preparation: ["PREPARATION", "行前準備"] };
@@ -260,6 +261,7 @@ function showConnection(fromCache) {
 }
 
 async function init() {
+  initTheme();
   $$("[data-icon]").forEach((el) => { el.innerHTML = `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[el.dataset.icon]}</svg>`; });
   let fromCache = false;
   try {
