@@ -51,6 +51,8 @@ function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
+document.addEventListener("themenote", (e) => toast(e.detail));
+
 // One broken section must not blank the whole journal.
 function paint(selector, template) {
   const el = $(selector);

@@ -249,19 +249,21 @@ const toggleBox = await th.locator(".mobile-header [data-theme-toggle]").boundin
 assert.ok(toggleBox.width >= 44 && toggleBox.height >= 44, "theme button tap target");
 await th.locator(".mobile-header [data-theme-toggle]").click();
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "dark");
-assert.equal(await th.locator(".mobile-header [data-theme-toggle]").getAttribute("aria-pressed"), "true");
+assert.equal(await th.locator(".mobile-header [data-theme-toggle]").getAttribute("data-mode"), "dark");
 await th.waitForTimeout(600); // the colour fade runs 0.4s
 assert.ok((await th.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).slice(0, 3).every((v) => Number(v) < 60), "dark body after toggle");
 await th.reload();
 await th.waitForSelector(".mobile-header [data-theme-toggle]");
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "dark", "choice kept after reload");
-await th.locator(".mobile-header [data-theme-toggle]").click();
+// Third tap on a light phone: dark -> light (pinned) -> back to following the phone.
+const tg = th.locator(".mobile-header [data-theme-toggle]");
+await tg.click();
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
-// Back to "follow the phone": forget the saved choice, hide the reset link.
-assert.equal(await th.evaluate(() => document.querySelector("[data-theme-auto]").hidden), false, "reset link shown once a choice is saved");
-await th.evaluate(() => document.querySelector("[data-theme-auto]").click());
+assert.equal(await tg.getAttribute("data-mode"), "light");
+await tg.click();
+assert.equal(await tg.getAttribute("data-mode"), "auto", "third state follows the phone");
 assert.equal(await th.evaluate(() => localStorage.getItem("oj2-theme")), null, "saved choice cleared");
-assert.equal(await th.evaluate(() => document.querySelector("[data-theme-auto]").hidden), true, "reset link hidden again");
+assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
 // Budget page heading levels must not skip (h1 -> h2).
 await th.goto(BASE + "#budget");
 await th.waitForSelector("#page-budget.active h1");
