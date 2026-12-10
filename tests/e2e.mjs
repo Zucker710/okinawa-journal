@@ -264,6 +264,15 @@ await tg.click();
 assert.equal(await tg.getAttribute("data-mode"), "auto", "third state follows the phone");
 assert.equal(await th.evaluate(() => localStorage.getItem("oj2-theme")), null, "saved choice cleared");
 assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "light");
+// Coupons tab: groups render, details open, "used" survives a reload.
+await th.goto(BASE + "#tickets/coupons");
+await th.waitForSelector("#page-tickets .coupon");
+assert.ok((await th.locator("#page-tickets .coupon").count()) >= 15, "coupon cards render");
+await th.locator("#page-tickets .coupon > summary").first().click();
+await th.locator("#page-tickets .coupon[open] [data-task^='coupon:']").first().check();
+await th.reload();
+await th.waitForSelector("#page-tickets .coupon.used");
+assert.equal(await th.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scroll on coupons");
 // Budget page heading levels must not skip (h1 -> h2).
 await th.goto(BASE + "#budget");
 await th.waitForSelector("#page-budget.active h1");

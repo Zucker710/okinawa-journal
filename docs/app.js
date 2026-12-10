@@ -109,7 +109,7 @@ function route() {
   return {
     page: PAGES[page] ? page : "home",
     day: page === "itinerary" && state.data.days.some((d) => d.day === Number(sub)) ? Number(sub) : null,
-    tab: page === "tickets" ? (["todo", "spots"].includes(sub) ? sub : "bookings") : null,
+    tab: page === "tickets" ? (["todo", "spots", "coupons"].includes(sub) ? sub : "bookings") : null,
   };
 }
 
@@ -149,6 +149,15 @@ function driverCard(id) {
 function setTask(id, done) {
   state.checks[id] = done;
   save(KEYS.checks, state.checks);
+  if (id.startsWith("coupon:")) {
+    // Only the coupon card changes; a full repaint would fold the open card.
+    const card = $(`[data-task="${CSS.escape(id)}"]`)?.closest(".coupon");
+    card?.classList.toggle("used", done);
+    const name = card?.querySelector(".coupon-name");
+    if (name) name.textContent = name.textContent.replace(" ・已用", "") + (done ? " ・已用" : "");
+    toast(done ? "已標記用過" : "已取消");
+    return;
+  }
   paintLive();
   paintTickets();
   paintItinerary();

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Okinawa trip data",
   "type": "object",
-  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links","callouts","packing","spots"],
+  "required": ["meta","flights","hotel","places","days","tour","kouri","bookings","deadlines","todo","expenses","transport","food","prep","weather","emergency","links","callouts","packing","spots","coupons"],
   "additionalProperties": false,
   "$defs": {
     "status": { "enum": ["booked","confirmed","planned","optional","pending","estimate"] },
@@ -15,6 +15,19 @@
       "properties": { "amount": { "type": "number", "minimum": 0 }, "currency": { "enum": ["TWD","JPY","USD"] } } }
   },
   "properties": {
+    "coupons": { "type": "object", "required": ["source","items"], "additionalProperties": false,
+      "properties": {
+        "source": { "type": "object", "required": ["label","url","asOf"], "additionalProperties": false,
+          "properties": { "label": { "$ref": "#/$defs/text" }, "url": { "$ref": "#/$defs/url" }, "asOf": { "$ref": "#/$defs/date" } } },
+        "items": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["id","name","group","category","where","offer","tiers","conditions","valid","proof"],
+          "properties": {
+            "id": { "$ref": "#/$defs/text" }, "name": { "$ref": "#/$defs/text" },
+            "group": { "enum": ["naha","check","other"] },
+            "category": { "$ref": "#/$defs/text" }, "where": { "$ref": "#/$defs/text" }, "offer": { "$ref": "#/$defs/text" },
+            "tiers": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+            "conditions": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+            "valid": { "$ref": "#/$defs/text" }, "proof": { "$ref": "#/$defs/text" }, "note": { "$ref": "#/$defs/text" } } } } } },
     "spots": { "type": "array", "items": { "type": "object", "additionalProperties": false,
       "required": ["id","title","ja","date","when","where","hours","note","query","sources"],
       "properties": {

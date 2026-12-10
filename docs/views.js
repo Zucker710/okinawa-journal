@@ -326,13 +326,38 @@ function spots(data, checks) {
       <label class="spot-check"><input type="checkbox" data-task="spot:${esc(s.id)}" ${got(s) ? "checked" : ""}> 蓋章（去過了）</label></div></article>`).join("")}</div>`;
 }
 
+/* ---------- Discount coupons (text only: the barcodes stay on the source page) ---------- */
+function couponCard(c, checks) {
+  const used = checks["coupon:" + c.id] === true;
+  const proofShort = c.proof.split(/[（＋：]/)[0];
+  const list = (arr) => (arr.length ? `<ul class="coupon-list">${arr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
+  return `<details class="coupon ${used ? "used" : ""}"><summary><span class="coupon-name">${esc(c.name)}${used ? " ・已用" : ""}</span><span class="coupon-offer">${esc(c.offer)}</span>
+    <span class="status-meta">${pill(c.category)}${pill("憑證：" + proofShort, "ocean")}</span></summary>
+    <div class="coupon-body"><p><b>結帳出示：</b>${esc(c.proof)}</p>${c.tiers.length ? `<p><b>折扣額度</b></p>${list(c.tiers)}` : ""}
+    <p><b>適用店鋪：</b>${esc(c.where)}</p><p><b>使用條件</b></p>${list(c.conditions)}<p><b>有效期限：</b>${esc(c.valid)}</p>${c.note ? `<p class="small">${esc(c.note)}</p>` : ""}
+    <label class="spot-check"><input type="checkbox" data-task="coupon:${esc(c.id)}" ${used ? "checked" : ""}> 用過了</label></div></details>`;
+}
+
+function coupons(data, checks) {
+  const { source, items } = data.coupons;
+  const by = (g) => items.filter((c) => c.group === g);
+  const cards = (g) => `<div class="coupon-grid">${by(g).map((c) => couponCard(c, checks)).join("")}</div>`;
+  const rest = by("other").map((c) => `<li><b>${esc(c.name)}</b>　${esc(c.where)}（至 ${esc(c.valid)}）</li>`).join("");
+  return `<section class="card coupon-how"><div class="card-title">結帳前這樣做</div>
+    <ol class="coupon-list"><li>先對店員說「Tax free」，出示護照與券。</li><li>一次只出示金額對得上的那一張；結帳完才出示通常不給折。</li><li>條碼和 QR Code 請從原優惠券頁面或手機相簿截圖開啟，本站只整理文字。</li></ol>
+    <p class="small">資料整理自${esc(source.label)}，${fmtDate(source.asOf)}的內容；折扣、店鋪與期限以店家為準。</p><p>${ext(source.url, "開啟原優惠券頁面")}</p></section>` +
+    section("那霸可用", `原頁面列有那霸分店，或行程已排入（${by("naha").length} 張）`) + cards("naha") +
+    section("沖繩分店要先確認", `原頁面沒寫沖繩有沒有分店，出發前在地圖查店名（${by("check").length} 張）`) + cards("check") +
+    `<details class="coupon-rest"><summary>這趟用不到的券（${by("other").length} 張）</summary><ul class="coupon-list">${rest}</ul></details>`;
+}
+
 /* ---------- Tickets and checklist ---------- */
 export function tickets(data, checks, tab, now) {
   const left = data.todo.filter((t) => !isDone(t, checks)).length;
   const button = (id, label) => `<button type="button" class="filter-button ${tab === id ? "active" : ""}" aria-pressed="${tab === id}" data-tab="${id}">${label}</button>`;
   return heading("TICKETS & TO-DO", "票券與待辦", "現場要出示的預約，以及還沒完成的事。") +
-    `<div class="food-filters" role="group" aria-label="切換票券或待辦">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}${button("spots", "吉伊卡哇踩點")}</div>` +
-    (tab === "todo" ? checklist(data, checks, now) : tab === "spots" ? spots(data, checks) : bookings(data, checks));
+    `<div class="food-filters" role="group" aria-label="切換票券、待辦、踩點或折扣券">${button("bookings", "預約票券")}${button("todo", `待辦清單（${left}）`)}${button("spots", "吉伊卡哇踩點")}${button("coupons", "折扣券")}</div>` +
+    (tab === "todo" ? checklist(data, checks, now) : tab === "spots" ? spots(data, checks) : tab === "coupons" ? coupons(data, checks) : bookings(data, checks));
 }
 
 /* ---------- Preparation ---------- */
