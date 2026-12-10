@@ -678,7 +678,7 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 
 /* Coupons */
 .coupon-grid{display:grid;gap:var(--sp-3)}
-.coupon,.coupon-rest{border:1px solid var(--border);border-radius:var(--r-md);background:var(--card)}
+.coupon{border:1px solid var(--border);border-radius:var(--r-md);background:var(--card)}
 .coupon>summary{display:grid;gap:var(--sp-1);padding:var(--sp-4);cursor:pointer;min-height:44px;list-style:none}
 .coupon>summary::-webkit-details-marker{display:none}
 .coupon-name{font-weight:800;font-size:var(--fs-lg)}
@@ -688,7 +688,5 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 .coupon-body p{margin:0}
 .coupon-list{margin:0;padding-left:1.25em;display:grid;gap:var(--sp-1)}
 .coupon.used{opacity:.6}
-.coupon-rest>summary{padding:var(--sp-4);cursor:pointer;min-height:44px;font-weight:700}
-.coupon-rest .coupon-list{padding:0 var(--sp-4) var(--sp-4) calc(var(--sp-4) + 1.25em);font-size:var(--fs-sm)}
 .coupon-how{display:grid;gap:var(--sp-2)}
 @media(min-width:561px){.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}

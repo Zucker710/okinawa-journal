@@ -1346,9 +1346,9 @@
    {
     "id": "matsukiyo",
     "name": "松本清（マツモトキヨシ）",
-    "group": "check",
+    "group": "naha",
     "category": "藥妝",
-    "where": "原頁面沒有列分店；專櫃化妝品、菸、雜誌、嬰兒用品、奧特萊斯等部分店舖不可用",
+    "where": "沖繩有分店；專櫃化妝品、菸、雜誌、嬰兒用品、奧特萊斯等部分店舖不可用",
     "offer": "松本清藥妝限定商品，依購物金額折扣",
     "tiers": [
      "¥10,000–30,000：3%",
@@ -1367,9 +1367,9 @@
    {
     "id": "cocokara",
     "name": "Cocokara Fine（ココカラファイン）",
-    "group": "check",
+    "group": "naha",
     "category": "藥妝",
-    "where": "原頁面只列銀座四丁目、新宿三丁目、心齋橋長堀通等店舖；沖繩有無請先查地圖",
+    "where": "沖繩有分店",
     "offer": "免稅店舖專用，依購物金額折扣",
     "tiers": [
      "¥10,000–30,000：3%",
@@ -1432,9 +1432,9 @@
    {
     "id": "tsuruha",
     "name": "鶴羽藥妝（ツルハドラッグ）",
-    "group": "check",
+    "group": "naha",
     "category": "藥妝",
-    "where": "原頁面沒有列分店；另有一張「九州版」寫明沖繩除外，見「此行不適用」",
+    "where": "沖繩有分店",
     "offer": "最高 17% OFF（免稅 10% ＋ 折扣）",
     "tiers": [
      "¥10,000–29,999（含稅）：10% 免稅 ＋ 3%",
@@ -1475,9 +1475,9 @@
    {
     "id": "satudora",
     "name": "札幌藥妝（サツドラ）",
-    "group": "check",
+    "group": "naha",
     "category": "藥妝",
-    "where": "北海道連鎖；沖繩有無分店請先查地圖",
+    "where": "沖繩有分店",
     "offer": "免稅 10% ＋ 5% 或 7%",
     "tiers": [
      "5%（原頁面沒有標金額門檻）",
@@ -1495,9 +1495,9 @@
    {
     "id": "edion",
     "name": "EDION 愛電王",
-    "group": "check",
+    "group": "naha",
     "category": "電器",
-    "where": "原頁面沒有列分店",
+    "where": "沖繩有分店",
     "offer": "二擇一：7%（家電、相機、手錶等）或 5%（食品、藥品、化妝品等）",
     "tiers": [
      "同一店當日購買合計 ¥5,000 以上（不含稅）才能退稅"
@@ -1514,9 +1514,9 @@
    {
     "id": "biccamera",
     "name": "BIC CAMERA × KOJIMA",
-    "group": "check",
+    "group": "naha",
     "category": "電器",
-    "where": "原頁面沒有列分店",
+    "where": "沖繩有分店",
     "offer": "日用品 5%／家電 3C 7%／日本清酒 3%，另可退稅最高 10%",
     "tiers": [
      "日用品（藥品、化妝品、食品等）：5%",
@@ -1536,9 +1536,9 @@
    {
     "id": "yamada",
     "name": "山田電機（YAMADA）",
-    "group": "check",
+    "group": "naha",
     "category": "電器",
-    "where": "原頁面沒有列分店",
+    "where": "沖繩有分店",
     "offer": "免稅購買專用 7% OFF，另可退稅 10%",
     "tiers": [
      "免稅購買 ¥5,000 以上（不含稅）"
@@ -1554,9 +1554,9 @@
    {
     "id": "victoria",
     "name": "Victoria / Victoria Golf / L-Breath",
-    "group": "check",
+    "group": "naha",
     "category": "運動",
-    "where": "原頁面沒有列分店",
+    "where": "沖繩有分店",
     "offer": "5% OFF ＋ 退稅",
     "tiers": [],
     "conditions": [
@@ -1569,9 +1569,9 @@
    {
     "id": "aeon",
     "name": "AEON／AEON STYLE 5% Happy Coupon",
-    "group": "check",
+    "group": "naha",
     "category": "超市",
-    "where": "全日本 AEON、AEON STYLE；沖繩的 AEON 是否適用請在收銀台確認",
+    "where": "全日本 AEON、AEON STYLE；沖繩有分店，是否適用請在收銀台確認",
     "offer": "5% OFF",
     "tiers": [],
     "conditions": [
@@ -1586,9 +1586,9 @@
    {
     "id": "aeonmall",
     "name": "永旺夢樂城 ¥500 優惠券／免費贈品",
-    "group": "check",
+    "group": "naha",
     "category": "購物中心",
-    "where": "適用清單含永旺夢樂城沖繩來客夢（距離那霸較遠，這趟未排入）",
+    "where": "永旺夢樂城；沖繩有分店（來客夢，距離那霸較遠，這趟未排入）",
     "offer": "消費滿 ¥5,500（含稅）可用 ¥500 優惠券，或兌換免費贈品",
     "tiers": [],
     "conditions": [
@@ -1600,188 +1600,6 @@
     "valid": "未標示",
     "proof": "QR Code：到服務櫃檯出示",
     "note": "沖繩店有時需自行搭車前往；沒排進行程可略過。"
-   },
-   {
-    "id": "other-daiga",
-    "name": "大賀藥局（OHGA）",
-    "group": "other",
-    "category": "藥妝",
-    "where": "原頁面明寫：沖繩地區店鋪不參與此優惠",
-    "offer": "每滿 ¥10,000（稅前）即減 ¥500",
-    "tiers": [],
-    "conditions": [
-     "限到店顧客，不可與其他優惠同時使用"
-    ],
-    "valid": "2028-12-31",
-    "proof": "條碼"
-   },
-   {
-    "id": "other-tsuruha-kyushu",
-    "name": "鶴羽藥妝（九州版）",
-    "group": "other",
-    "category": "藥妝",
-    "where": "僅限九州（沖繩地區除外）；Wants、Wellness 另限廣島、山口、島根、鳥取",
-    "offer": "3% / 5% / 7%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-03-31",
-    "proof": "QR Code"
-   },
-   {
-    "id": "other-cosmos",
-    "name": "COSMOS 科摩思",
-    "group": "other",
-    "category": "藥妝",
-    "where": "只限歌舞伎町一丁目、廣尾站前、道頓堀、天神大丸前 4 店",
-    "offer": "最高 19% OFF",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-12-31",
-    "proof": "條碼"
-   },
-   {
-    "id": "other-lady",
-    "name": "LADY 藥妝",
-    "group": "other",
-    "category": "藥妝",
-    "where": "愛媛、兵庫、德島、香川、岡山、高知、廣島限定",
-    "offer": "免稅 10% ＋ 3% / 5% / 7%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-02-28",
-    "proof": "QR Code"
-   },
-   {
-    "id": "other-fukutaro",
-    "name": "福太郎藥妝",
-    "group": "other",
-    "category": "藥妝",
-    "where": "東京及千葉地區限定門市",
-    "offer": "免稅 10% ＋ 3% / 5% / 8%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-04-30",
-    "proof": "QR Code"
-   },
-   {
-    "id": "other-kyorindo",
-    "name": "杏林堂",
-    "group": "other",
-    "category": "藥妝",
-    "where": "靜岡地區連鎖",
-    "offer": "4% / 6% / 8% ＋ 免稅 10%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-02-28",
-    "proof": "QR Code"
-   },
-   {
-    "id": "other-laox",
-    "name": "LAOX",
-    "group": "other",
-    "category": "電器",
-    "where": "秋葉原本店、銀座本店、淺草店、新千歲機場、成田機場第二航站",
-    "offer": "8% ＋ 免稅 10%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2026-12-31",
-    "proof": "條碼"
-   },
-   {
-    "id": "other-keio",
-    "name": "京王百貨 新宿店",
-    "group": "other",
-    "category": "百貨",
-    "where": "東京新宿",
-    "offer": "5% OFF",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-03-31",
-    "proof": "優惠券畫面"
-   },
-   {
-    "id": "other-tobu",
-    "name": "東武百貨 池袋本店",
-    "group": "other",
-    "category": "百貨",
-    "where": "東京池袋",
-    "offer": "5% OFF（先到旅遊服務台換券）",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-09-30",
-    "proof": "優惠券兌換券"
-   },
-   {
-    "id": "other-seibu",
-    "name": "西武・SOGO 百貨",
-    "group": "other",
-    "category": "百貨",
-    "where": "池袋、福井、橫濱、千葉、廣島、大宮",
-    "offer": "95 折 ＋ 免稅",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-12-31",
-    "proof": "QR Code＋護照"
-   },
-   {
-    "id": "other-daimaru",
-    "name": "大丸・松坂屋百貨",
-    "group": "other",
-    "category": "百貨",
-    "where": "大丸・松坂屋各店（原頁面列的是大阪、京都、神戶、東京、札幌、名古屋一帶，沒有看到沖繩）",
-    "offer": "5% OFF ＋ 贈送美食券",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-08-31",
-    "proof": "條碼"
-   },
-   {
-    "id": "other-kintetsu",
-    "name": "近鐵百貨",
-    "group": "other",
-    "category": "百貨",
-    "where": "海闊天空總店、和歌山、奈良、生駒、上本町、橿原、四日市、草津",
-    "offer": "95 折",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2026-12-31",
-    "proof": "優惠券編號"
-   },
-   {
-    "id": "other-snowpeak",
-    "name": "Snow Peak",
-    "group": "other",
-    "category": "戶外",
-    "where": "原頁面列的店舖都在本州、北海道、九州，沒有沖繩",
-    "offer": "最高 7% ＋ 免稅",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-03-31",
-    "proof": "條碼"
-   },
-   {
-    "id": "other-briefing",
-    "name": "BRIEFING",
-    "group": "other",
-    "category": "包包",
-    "where": "原頁面列的店舖沒有沖繩",
-    "offer": "10% 免稅 ＋ 10%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "2027-02-28",
-    "proof": "QR Code"
-   },
-   {
-    "id": "other-jungle",
-    "name": "JUNGLE 玩具模型",
-    "group": "other",
-    "category": "玩具",
-    "where": "原頁面列的店舖沒有沖繩",
-    "offer": "5% ＋ 退稅 10%",
-    "tiers": [],
-    "conditions": [],
-    "valid": "未標示",
-    "proof": "條碼"
    }
   ]
  }

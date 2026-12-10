@@ -23,7 +23,7 @@
           "required": ["id","name","group","category","where","offer","tiers","conditions","valid","proof"],
           "properties": {
             "id": { "$ref": "#/$defs/text" }, "name": { "$ref": "#/$defs/text" },
-            "group": { "enum": ["naha","check","other"] },
+            "group": { "enum": ["naha","check"] },
             "category": { "$ref": "#/$defs/text" }, "where": { "$ref": "#/$defs/text" }, "offer": { "$ref": "#/$defs/text" },
             "tiers": { "type": "array", "items": { "$ref": "#/$defs/text" } },
             "conditions": { "type": "array", "items": { "$ref": "#/$defs/text" } },
