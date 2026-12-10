@@ -346,7 +346,7 @@ function coupons(data, checks) {
     <ol class="coupon-list"><li>先對店員說「Tax free」，出示護照與券。</li><li>一次只出示金額對得上的那一張；結帳完才出示通常不給折。</li><li>條碼和 QR Code 請從原優惠券頁面或手機相簿截圖開啟，本站只整理文字。</li></ol>
     <p class="small">資料整理自${esc(source.label)}，${fmtDate(source.asOf)}的內容；折扣、店鋪與期限以店家為準。</p><p>${ext(source.url, "開啟原優惠券頁面")}</p></section>` +
     section("沖繩可用", `確定沖繩有分店，或行程已排入（${by("naha").length} 張）`) + cards("naha") +
-    section("沖繩分店要先確認", `原頁面沒寫沖繩有沒有分店，出發前在地圖查店名（${by("check").length} 張）`) + cards("check");
+    (by("check").length ? section("沖繩分店要先確認", `原頁面沒寫沖繩有沒有分店，出發前在地圖查店名（${by("check").length} 張）`) + cards("check") : "");
 }
 
 /* ---------- Tickets and checklist ---------- */

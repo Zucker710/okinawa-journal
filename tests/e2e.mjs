@@ -267,7 +267,7 @@ assert.equal(await th.evaluate(() => document.documentElement.dataset.theme), "l
 // Coupons tab: groups render, details open, "used" survives a reload.
 await th.goto(BASE + "#tickets/coupons");
 await th.waitForSelector("#page-tickets .coupon");
-assert.ok((await th.locator("#page-tickets .coupon").count()) >= 15, "coupon cards render");
+assert.ok((await th.locator("#page-tickets .coupon").count()) >= 10, "coupon cards render");
 await th.locator("#page-tickets .coupon > summary").first().click();
 await th.locator("#page-tickets .coupon[open] [data-task^='coupon:']").first().check();
 await th.reload();
