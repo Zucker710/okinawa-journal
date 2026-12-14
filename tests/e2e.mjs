@@ -146,7 +146,7 @@ await phone.close();
 const more = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await more.route(/^https:/, (route) => route.abort());
 await more.goto(BASE + "?now=2026-12-05T12:00:00%2B09:00");
-assert.match(await more.locator(".today-card").innerText(), /高優先事項 3／5 完成/);
+assert.match(await more.locator(".today-card").innerText(), /高優先事項 4／5 完成/);
 await more.goto(BASE + "#itinerary/3");
 await more.waitForSelector(".timeline-item");
 assert.equal(await more.locator("#page-itinerary [data-callout=kouri]").count(), 1);
