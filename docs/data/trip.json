@@ -1034,7 +1034,44 @@
  "weather": {
   "latitude": 26.2124,
   "longitude": 127.6809,
-  "normal": "那霸 12 月平年值：均溫 19°C、高溫 21.5°C、低溫 16.8°C。"
+  "normal": "那霸 12 月平年值：均溫 19°C、高溫 21.5°C、低溫 16.8°C。",
+  "snapshot": {
+   "source": {
+    "label": "tenki.jp 那霸市 2 週間天氣",
+    "url": "https://tenki.jp/forecast/10/50/9110/47201/10days.html",
+    "issued": "2026-12-14T07:00:00+09:00"
+   },
+   "days": [
+    {
+     "date": "2026-12-15",
+     "max": 24,
+     "min": 20,
+     "rain": 30,
+     "text": "多雲時晴"
+    },
+    {
+     "date": "2026-12-16",
+     "max": 25,
+     "min": 19,
+     "rain": 50,
+     "text": "晴時陣雨"
+    },
+    {
+     "date": "2026-12-17",
+     "max": 24,
+     "min": 20,
+     "rain": 40,
+     "text": "多雲時晴"
+    },
+    {
+     "date": "2026-12-18",
+     "max": 25,
+     "min": 21,
+     "rain": 80,
+     "text": "多雲時雨"
+    }
+   ]
+  }
  },
  "emergency": [
   {

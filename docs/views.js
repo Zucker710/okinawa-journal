@@ -142,11 +142,18 @@ export function homeLive(data, checks, now, saved) {
 
 export function weather(data, forecast) {
   const { start, end } = data.meta;
-  const rows = (forecast?.days || []).filter((d) => d.date >= start && d.date <= end);
-  const body = rows.length
-    ? `<div class="overview-days">${rows.map((d) => `<div class="day-preview"><span class="day-no">${fmtDate(d.date)}</span><div class="day-date">${Math.round(d.max)}° / ${Math.round(d.min)}°</div><p>${esc(d.text)} · 降雨機率 ${d.rain ?? "—"}%</p></div>`).join("")}</div>
-       <p class="micro">${rows.length < data.days.length ? "預報尚未涵蓋全部旅程日。" : ""}更新於 ${fmtInstant(forecast.fetched)}（日本時間）· 資料來源 ${ext("https://open-meteo.com/", "Open-Meteo")}</p>`
-    : `<p class="small">目前沒有旅程日期的預報（約出發前兩週內才會涵蓋，且需要連線）。</p>`;
+  const live = (forecast?.days || []).filter((d) => d.date >= start && d.date <= end);
+  const snap = data.weather.snapshot;
+  const rows = live.length ? live : snap?.days.filter((d) => d.date >= start && d.date <= end) || [];
+  const cards = (list) => `<div class="overview-days">${list.map((d) => `<div class="day-preview"><span class="day-no">${fmtDate(d.date)}</span><div class="day-date">${Math.round(d.max)}° / ${Math.round(d.min)}°</div><p>${esc(d.text)} · 降雨機率 ${d.rain ?? "—"}%</p></div>`).join("")}</div>`;
+  let body;
+  if (live.length) {
+    body = cards(live) + `<p class="micro">${live.length < data.days.length ? "預報尚未涵蓋全部旅程日。" : ""}更新於 ${fmtInstant(forecast.fetched)}（日本時間）· 資料來源 ${ext("https://open-meteo.com/", "Open-Meteo")}</p>`;
+  } else if (rows.length) {
+    body = cards(rows) + `<p class="micro">離線備援：${fmtInstant(snap.source.issued)}（日本時間）發表的預報 · ${ext(snap.source.url, snap.source.label)}。連上網路後會自動換成最新預報。</p>`;
+  } else {
+    body = `<p class="small">目前沒有旅程日期的預報（約出發前兩週內才會涵蓋，且需要連線）。</p>`;
+  }
   return body + `<p class="micro">${esc(data.weather.normal)}</p>`;
 }
 
