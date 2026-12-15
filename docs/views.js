@@ -59,7 +59,7 @@ export function home(data, now) {
     <div style="text-align:right"><div class="airport-code">${f.to}</div></div></div>`;
   const live = `<div id="home-live"></div>`;
   const weatherBlock = section("天氣預報", "那霸") + `<section class="card" data-weather></section>`;
-  const stage = (kind, label, extra = "") => `<section class="sea-stage ${kind}" data-sea="${kind}" aria-label="${label}"><div class="sea-slot"></div>${extra}</section>`;
+  const stage = (kind, label, extra = "") => `<section class="sea-stage ${kind}" data-sea="${kind.split(" ")[0]}" aria-label="${label}"><div class="sea-slot"></div>${extra}</section>`;
   const tools = `<div class="sea-tools"><button type="button" class="soft-button" data-sea-next>換個圖案</button><button type="button" class="soft-button" data-motion>暫停動畫</button></div>`;
   const guardian = stage("shisa", "墨點風獅爺", `<p class="sea-caption"><b>風獅爺</b>祝四個人一路平安</p><div class="sea-tools"><button type="button" class="soft-button" data-motion>暫停動畫</button></div>`);
   const spots = `<section class="card spot-link"><div><div class="card-title">吉伊卡哇踩點清單</div><p class="small">${data.spots.length} 個點，含時間、地圖與打勾。</p></div><button type="button" class="soft-button" data-spots>打開清單</button></section>`;
@@ -68,7 +68,7 @@ export function home(data, now) {
       <button type="button" class="soft-button" data-day="3">看第 3 天行程</button></div>
       <div class="hero-visual">${islandMap()}</div></section>`;
   return heading("THE JOURNEY AT A GLANCE", "沖繩四日・海島旅行手冊", `${data.meta.travelers} 人同行｜${fmtDate(data.meta.start)}–${fmtDate(data.meta.end)}｜不自駕`) +
-    (before ? stage("cover", "墨點海洋：鯨鯊與海龜", tools) + live + spots + weatherBlock + cover : live + spots + weatherBlock + cover) +
+    stage(before ? "cover" : "cover compact", "墨點海洋：鯨鯊與海龜", tools) + live + spots + weatherBlock + cover +
     `<details class="accordion trip-info"${open ? " open" : ""}><summary><span>航班與住宿<small>${fmtDate(outbound.date)} ${esc(outbound.departure_local)} ${outbound.from}→${outbound.to}　${fmtDate(back.date)} ${esc(back.departure_local)} ${back.from}→${back.to}　${esc(hotel.name)}</small></span></summary><div class="accordion-body"><div class="grid"><section class="card span-7"><div class="card-title">✈ ${esc(airline)}</div>${flight(outbound, "去程")}<div class="rule"></div>${flight(back, "回程")}<p class="micro">起降時間均為當地時間。</p></section>
       <section class="card span-5"><div class="card-kicker">ACCOMMODATION</div><div class="hotel-name">${esc(hotel.name)}</div>
       <p class="small">${fmtDate(data.hotel.check_in)} 入住至 ${fmtDate(data.hotel.check_out)} 退房 · ${esc(data.hotel.station_walk)}</p>
@@ -284,6 +284,7 @@ function budgetSummary(data) {
 export function budget(data) {
   const groups = CURRENCIES.map(([c, name]) => {
     const rows = data.expenses.filter((e) => e.currency === c);
+    if (!rows.length) return "";
     const total = rows.reduce((sum, e) => sum + e.amount, 0);
     return `<section class="currency-section"><div class="currency-heading"><h2>${c}</h2><span class="small">${name} · 不換算、不混加</span></div>
       ${rows.map((e) => `<div class="expense-row"><div>${pill(e.category)}<b>${esc(e.title)}</b><small>${PAYMENT[e.status]}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="expense-amount">${money(e.amount, c)}</div></div>`).join("")}

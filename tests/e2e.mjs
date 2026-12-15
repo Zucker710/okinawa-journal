@@ -229,7 +229,7 @@ assert.equal(await ex.locator("#page-transport .route-card").count(), 4, "four r
 assert.equal(await ex.locator("#page-transport .section-head").count(), 4, "routes grouped by day");
 await ex.goto(BASE + "#budget");
 await ex.waitForSelector("#page-budget .budget-summary");
-assert.equal(await ex.locator("#page-budget .sum-row").count(), 3, "one summary row per currency");
+assert.equal(await ex.locator("#page-budget .sum-row").count(), 2, "one summary row per used currency");
 await ex.goto(BASE + "#tickets/spots");
 await ex.waitForSelector("#page-tickets .stamp-book");
 assert.match(await ex.locator(".stamp-count").innerText(), /0\s*／5/);

@@ -690,3 +690,6 @@ body{background-image:radial-gradient(rgba(var(--ink-rgb),.07) 1px,transparent 1
 .coupon.used{opacity:.6}
 .coupon-how{display:grid;gap:var(--sp-2)}
 @media(min-width:561px){.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+/* During the trip the sea stays on top, but shorter on phones so the "next stop" card is still near the top */
+@media(max-width:820px){.sea-stage.cover.compact{height:min(30svh,260px);min-height:210px}}

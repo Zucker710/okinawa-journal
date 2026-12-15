@@ -726,10 +726,18 @@
   {
    "title": "THE NEST NAHA 3 晚住宿",
    "category": "住宿",
-   "amount": 433.64,
-   "currency": "USD",
+   "amount": 14265,
+   "currency": "TWD",
    "status": "paid",
-   "note": "每人 US$108.41"
+   "note": "已改訂較便宜的價格；每人約 NT$3,566"
+  },
+  {
+   "title": "eSIM 3 天（4 份）",
+   "category": "通訊",
+   "amount": 936,
+   "currency": "TWD",
+   "status": "paid",
+   "note": "每份 NT$234"
   },
   {
    "title": "吉伊卡哇餐廳餐券／BOX 座預約",
